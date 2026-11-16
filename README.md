@@ -25,9 +25,25 @@ npm run train    # learn from corrected labels, check honestly, install only if 
 npm run eval     # compare models and rules on the invented fixtures
 ```
 
-To use it from an iPad or phone it has to be hosted somewhere (any static host: Cloudflare Pages,
-Netlify, GitHub Pages). Nothing else is needed. Opening `index.html` straight from disk should also
-work, but that path hasn't been tested.
+## Live site
+
+**https://ragekage.github.io/wrap-up/** (GitHub Pages). On an iPad or iPhone, open it in Safari and use Share, then Add to Home Screen.
+
+Every push to `main` runs `.github/workflows/deploy.yml`:
+
+1. `npm test` runs. If anything fails, nothing is published.
+2. A `_site` folder is built from `index.html`, `css/` and `js/` only. Tests, tools, docs and data are not part of the site (they return 404).
+3. `tools/stamp.js` adds a content hash to every script and stylesheet URL, so a phone that cached the old files fetches all the new ones
+   together and never runs a new `app.js` with an old `reader.js`.
+4. The folder is deployed to GitHub Pages. The whole run takes about 20 seconds. Pages caches pages for up to 10 minutes.
+
+The site is static files. It has no server, no database and no analytics, and the page's Content-Security-Policy forbids any network request,
+so what you paste or type stays in that browser's `localStorage` on that device. Note that `localStorage` belongs to the whole
+`ragekage.github.io` address, so any other page hosted there could read it; a custom domain would separate it. Opening `index.html` straight from
+disk should also work, but that path hasn't been tested.
+
+Real session summaries, labels and any trained model derived from them stay on the developer's computer and are never committed
+(see `.gitignore`).
 
 ## How it works
 
