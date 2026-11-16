@@ -39,12 +39,6 @@ h1, h2, h3, p { margin: 0; }
   width: 48px; height: 48px; border-radius: 14px; border: 2px solid var(--edge); background: #fff;
   display: flex; align-items: center; justify-content: center;
 }
-.privacy {
-  display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--teal-bg); color: var(--teal-d);
-  border-radius: 14px; font-size: 14px;
-}
-.privacy svg { flex: 0 0 auto; }
-
 /* cards */
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
 .card-title { font-family: var(--head); font-weight: 800; font-size: 22px; line-height: 1.15; }
@@ -63,8 +57,6 @@ h1, h2, h3, p { margin: 0; }
 .track { flex: 0 0 auto; width: 54px; height: 32px; border-radius: 999px; padding: 3px; display: flex; background: #6B7A77; justify-content: flex-start; }
 .knob { width: 26px; height: 26px; border-radius: 999px; background: #fff; }
 .switchrow[aria-checked="true"] .track { background: var(--teal); justify-content: flex-end; }
-.note-box { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; background: var(--paper); border-radius: 14px; font-size: 14px; color: var(--ink-2); }
-.note-box svg { flex: 0 0 auto; margin-top: 2px; }
 
 /* tabs */
 .tabs { display: flex; gap: 6px; padding: 6px; background: var(--paper-2); border-radius: 18px; }
@@ -147,6 +139,8 @@ h1, h2, h3, p { margin: 0; }
 .btn:disabled { background: var(--paper-2); border-color: #D9D3C7; color: #6B7A77; }
 .btn.copy { width: 100%; flex: none; min-height: 60px; font-size: 18px; border-radius: 18px; background: var(--teal); border-color: var(--teal); color: #fff; }
 .btn.copy.done { background: var(--teal-d); border-color: var(--teal-d); }
+/* a button directly inside a card is a full-width row, not 140px tall */
+.card > .btn { flex: none; width: 100%; }
 .pill { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 2px solid var(--edge); background: #fff; font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; gap: 8px; }
 .rm { width: 44px; height: 44px; flex: 0 0 auto; border-radius: 12px; border: 0; background: transparent; color: var(--muted); display: flex; align-items: center; justify-content: center; }
 
@@ -171,6 +165,7 @@ h1, h2, h3, p { margin: 0; }
 .left-toggle .l { display: flex; align-items: center; gap: 10px; }
 .left-group { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 10px; }
 .left-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line-2); }
+.left-row .pill { white-space: nowrap; flex: none; }
 .left-text { font-size: 15px; color: var(--ink-2); min-width: 0; overflow-wrap: anywhere; }
 .left-text.dim { color: var(--muted); font-style: italic; }
 

@@ -119,28 +119,24 @@
   function header() {
     const n = session.entries.length;
     return `<header class="topbar"><div><h1 class="brand">Wrap-Up</h1>
-      <div class="sub">Session started ${fmt(minsOf(session.startedAt))} · ${plural(n, 'entry', 'entries')}</div></div>
+      <div class="sub">Started ${fmt(minsOf(session.startedAt))} · ${plural(n, 'entry', 'entries')}</div></div>
       <button type="button" class="iconbtn" aria-label="Session setup" aria-expanded="${ui.setupOpen}" data-act="setup">${ICON(PATH.sliders)}</button></header>`;
-  }
-
-  function privacy() {
-    return `<div class="privacy">${ICON(PATH.lock, 18)}<span>Stays on this device. No names, no accounts, nothing uploaded.</span></div>`;
   }
 
   function setupCard() {
     const rows = [
-      ['sBath', 'Bathroom trips', 'Show the Bathroom button'],
-      ['sHand', 'Hand washing', 'This client works on it. Turn off if it isn’t in their program.'],
-      ['sToilet', 'Toilet training', 'This client is working on sitting and going'],
+      ['sBath', 'Bathroom', 'Show the Bathroom button'],
+      ['sHand', 'Hand washing', 'Ask about it after each trip'],
+      ['sToilet', 'Toilet training', 'Ask if they sat or went'],
       ['sMeals', 'Meals and snacks', 'Show the Meal button']
     ];
-    return `<section class="card" aria-label="Setup"><div><h2 class="card-title">This client’s routine</h2>
-      <div class="small">Turn off anything that doesn’t apply, so the log never asks about it.</div></div>
+    return `<section class="card" aria-label="Setup"><div><h2 class="card-title">Routine</h2>
+      <div class="small">Turn off what doesn’t apply.</div></div>
       ${rows.map(r => `<button type="button" class="switchrow" role="switch" aria-checked="${!!prefs[r[0]]}" data-act="pref" data-arg="${r[0]}">
         <span><span class="sw-t">${r[1]}</span><span class="sw-s">${r[2]}</span></span><span class="track"><span class="knob"></span></span></button>`).join('')}
-      <div class="note-box">${ICON(PATH.shield, 18)}<span>The note is written by built-in templates on this device. Nothing is sent anywhere, and the page is blocked from contacting any server.</span></div>
-      ${prefs.foods.length ? `<button type="button" class="btn" data-act="clearfoods">Forget remembered foods (${prefs.foods.length})</button>` : ''}
-      <button type="button" class="btn danger${ui.confirmWipe ? ' armed' : ''}" data-act="wipe">${ui.confirmWipe ? 'Tap again to erase everything' : 'Erase everything on this device'}</button>
+      <div class="small">Everything is saved on this device only.</div>
+      ${prefs.foods.length ? `<button type="button" class="btn" data-act="clearfoods">Clear saved foods (${prefs.foods.length})</button>` : ''}
+      <button type="button" class="btn danger${ui.confirmWipe ? ' armed' : ''}" data-act="wipe">${ui.confirmWipe ? 'Tap again to erase' : 'Erase all data'}</button>
     </section>`;
   }
 
@@ -158,55 +154,54 @@
 
   function lastOf(kind) {
     const a = session.entries.filter(e => e.kind === kind).sort((x, y) => y.mins - x.mins);
-    return a.length ? 'Last: ' + fmt(a[0].mins) : 'Not yet today';
+    return a.length ? 'Last: ' + fmt(a[0].mins) : 'None yet';
   }
 
   function actions() {
     return `<div class="actions">
       ${prefs.sBath ? `<button type="button" class="action bath" data-act="openbath">${ICON(PATH.drop, 30)}<span><span class="a-t">Bathroom</span><span class="a-s">${lastOf('bathroom')}</span></span></button>` : ''}
       ${prefs.sMeals ? `<button type="button" class="action meal" data-act="openmeal">${ICON(PATH.meal, 30)}<span><span class="a-t">Meal or snack</span><span class="a-s">${lastOf('meal')}</span></span></button>` : ''}
-      <button type="button" class="action note" data-act="opennote">${ICON(PATH.pencil, 30)}<span><span class="a-t">Quick note</span><span class="a-s">Something for parents</span></span></button>
+      <button type="button" class="action note" data-act="opennote">${ICON(PATH.pencil, 30)}<span><span class="a-t">Quick note</span><span class="a-s">For parents</span></span></button>
     </div>`;
   }
 
   function composer() {
     const d = ui.draft;
     if (ui.composer === 'bathroom') {
-      return `<section class="card composer bath" aria-label="Log a bathroom trip"><h2 class="card-title">Log a bathroom trip</h2>
+      return `<section class="card composer bath" aria-label="Log a bathroom trip"><h2 class="card-title">Bathroom</h2>
         ${timeBlock()}
         ${group('bq', 'How did it go?', 'bq', LAB.q, d.bq, '#1D5FA8')}
         ${prefs.sHand ? group('bh', 'Hand washing', 'bh', LAB.h, d.bh, '#1D5FA8') +
-          '<div class="hint" style="margin-top:-10px">“Not today” means it didn’t happen today. If hand washing isn’t part of their program, switch it off in setup.</div>' : ''}
+          '<div class="hint" style="margin-top:-10px">“Not today” means it didn’t happen.</div>' : ''}
         ${prefs.sToilet ? group('bt', 'Toilet', 'bt', LAB.t, d.bt, '#1D5FA8') : ''}
         <div class="btnrow"><button type="button" class="btn" data-act="cancel">Cancel</button>
-        <button type="button" class="btn blue grow" data-act="savebath">Log bathroom trip</button></div></section>`;
+        <button type="button" class="btn blue grow" data-act="savebath">Save</button></div></section>`;
     }
     if (ui.composer === 'meal') {
       const foods = d.foods.map((f, i) =>
         `<div class="foodrow"><div class="foodhead"><span>${esc(f.name)}</span>
           <button type="button" class="rm" aria-label="Remove ${esc(f.name)}" data-act="rmfood" data-arg="${i}">${ICON(PATH.x, 20)}</button></div>
           <div class="chips">${LAB.a.map(a => chip({ act: 'amt', arg: i + '|' + a[0], label: a[1], on: f.amt === a[0], color: '#0F766E', role: 'toggle', sm: true })).join('')}</div></div>`).join('');
-      return `<section class="card composer meal" aria-label="Log a meal or snack"><h2 class="card-title">Log a meal or snack</h2>
+      return `<section class="card composer meal" aria-label="Log a meal or snack"><h2 class="card-title">Meal or snack</h2>
         ${timeBlock()}
         ${group('mt', 'Which meal?', 'mt', LAB.m, d.mt, '#B45309')}
         <div class="field"><label class="label" for="foodq">What did they have?</label>
-          <div class="addrow"><input class="in" id="foodq" data-key="foodq" type="text" value="${esc(d.q)}" placeholder="Type a food" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
+          <div class="addrow"><input class="in" id="foodq" data-key="foodq" type="text" value="${esc(d.q)}" placeholder="Add a food" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
           <button type="button" class="btn dark" data-act="addfood">Add</button></div>
           <div class="chips" id="sugg">${suggestions()}</div></div>
-        ${d.foods.length ? `<div class="field"><div class="label">How much? Skip it if you’re not sure.</div>${foods}</div>` : ''}
+        ${d.foods.length ? `<div class="field"><div class="label">How much? (optional)</div>${foods}</div>` : ''}
         <div class="btnrow"><button type="button" class="btn" data-act="cancel">Cancel</button>
-        <button type="button" class="btn amber grow" data-act="savemeal">Log meal</button></div></section>`;
+        <button type="button" class="btn amber grow" data-act="savemeal">Save</button></div></section>`;
     }
-    return `<section class="card composer note" aria-label="Add a quick note"><div><h2 class="card-title">Add a quick note</h2>
-        <div class="card-sub">The fun stuff your data software doesn’t capture. Behaviors are never added to the parent note, even if you type them.</div></div>
-      <div class="field"><label class="label" for="fav">Favorite today (just the top one)</label>
+    return `<section class="card composer note" aria-label="Add a quick note"><div><h2 class="card-title">Quick note</h2></div>
+      <div class="field"><label class="label" for="fav">Favorite today</label>
         <input class="in" id="fav" data-key="fav" type="text" value="${esc(d.fav)}" placeholder="e.g. trampoline" autocomplete="off" enterkeyhint="next"></div>
-      <div class="field"><label class="label" for="win">Something new they did</label>
+      <div class="field"><label class="label" for="win">Something new</label>
         <input class="in" id="win" data-key="win" type="text" value="${esc(d.win)}" placeholder="e.g. high five" autocomplete="off" enterkeyhint="next"></div>
-      <div class="field"><label class="label" for="ntext">Anything else for parents</label>
+      <div class="field"><label class="label" for="ntext">Anything else</label>
         <textarea class="ta" id="ntext" data-key="text" placeholder="Optional">${esc(d.text)}</textarea></div>
       <div class="btnrow"><button type="button" class="btn" data-act="cancel">Cancel</button>
-      <button type="button" class="btn violet grow" id="savenote" data-act="savenote" ${noteDraftEmpty() ? 'disabled' : ''}>Add note</button></div></section>`;
+      <button type="button" class="btn violet grow" id="savenote" data-act="savenote" ${noteDraftEmpty() ? 'disabled' : ''}>Save</button></div></section>`;
   }
 
   const noteDraftEmpty = () => !(ui.draft && (ui.draft.fav.trim() || ui.draft.win.trim() || ui.draft.text.trim()));
@@ -223,7 +218,7 @@
       html += `<button type="button" class="chip" style="--c:#B45309" data-act="addfood">Add “${esc(d.q.trim())}”</button>`;
     }
     html += list.map(n => `<button type="button" class="chip" style="--c:#B45309" data-act="pickfood" data-arg="${esc(n)}">${esc(n)}</button>`).join('');
-    const cap = q ? '' : (prefs.foods.length ? 'Your recent foods' : 'Ideas, or type your own');
+    const cap = q ? '' : (prefs.foods.length ? 'Recent' : 'Ideas');
     return (cap ? `<div class="hint" style="flex:1 0 100%">${cap}</div>` : '') + html;
   }
 
@@ -245,7 +240,7 @@
         <button type="button" class="rm" aria-label="Remove this entry" data-act="rm" data-arg="${e.id}">${ICON(PATH.x, 20)}</button></div>`;
     }).join('');
     return `<section class="card" aria-label="Today so far" style="gap:4px"><h2 class="card-title" style="font-size:20px">Today so far</h2>${
-      rows ? `<div class="tl">${rows}</div>` : '<div class="empty">Nothing yet. When something happens, tap Bathroom or Meal. It takes two taps, and the time fills itself in.</div>'}</section>`;
+      rows ? `<div class="tl">${rows}</div>` : '<div class="empty">Nothing logged yet.</div>'}</section>`;
   }
 
   // ----- Programs -----
@@ -253,50 +248,47 @@
   // The reader can miss programs (prose-only notes, unusual layouts). Adding one by hand is never a dead end.
   function addProgramCard() {
     const st = [['great', 'Great', '#0F766E'], ['growing', 'Progress', '#1D5FA8'], ['practicing', 'Practicing', '#B45309']];
-    return `<section class="card" aria-label="Add a program"><div><h2 class="card-title" style="font-size:18px">Missing one?</h2>
-      <div class="card-sub">Add a program the reader didn\u2019t find.</div></div>
-      <div class="addrow"><input class="in" id="newprog" data-key="newprog" type="text" value="${esc(ui.newProg)}" placeholder="Program name, like Requesting" autocomplete="off" enterkeyhint="done">
+    return `<section class="card" aria-label="Add a program"><div><h2 class="card-title" style="font-size:18px">Missing one?</h2></div>
+      <div class="addrow"><input class="in" id="newprog" data-key="newprog" type="text" value="${esc(ui.newProg)}" placeholder="Program name" autocomplete="off" enterkeyhint="done">
       <button type="button" class="btn dark" id="addprogbtn" data-act="addprog" ${ui.newProg.trim() ? '' : 'disabled'}>Add</button></div>
       <div class="chips" role="radiogroup" aria-label="How did it go">${st.map(o => chip({ act: 'newstatus', arg: o[0], label: o[1], on: ui.newStatus === o[0], color: o[2], sm: true })).join('')}</div></section>`;
   }
 
   function programsPane() {
     if (!session.parsed) {
-      return `<section class="card" aria-label="Paste your session summary"><div><h2 class="card-title">Paste your session summary</h2>
-        <div class="card-sub">Copy it from your data software and paste it here. Only the programs are kept. Prompting notes, trial details, behaviors and anything not run stay out of the parent note.</div></div>
+      return `<section class="card" aria-label="Paste your session summary"><div><h2 class="card-title">Paste summary</h2></div>
         <textarea class="ta tall" id="paste" data-key="paste" aria-label="Session summary" placeholder="Paste here">${esc(ui.paste)}</textarea>
-        <div class="hint">Read on this device only. The sample text is made up.</div>
-        <div class="btnrow"><button type="button" class="btn" data-act="sample">Use sample text</button>
-        <button type="button" class="btn teal grow" id="readbtn" data-act="readit" ${ui.paste.trim() ? '' : 'disabled'}>Read it</button></div>
-        <button type="button" class="btn" style="flex:none;width:100%" data-act="manual">No summary? Add programs by hand</button></section>`;
+        <div class="btnrow"><button type="button" class="btn" data-act="sample">Try a sample</button>
+        <button type="button" class="btn teal grow" id="readbtn" data-act="readit" ${ui.paste.trim() ? '' : 'disabled'}>Read summary</button></div>
+        <button type="button" class="btn" style="flex:none;width:100%" data-act="manual">Add programs by hand</button></section>`;
     }
     const progs = session.items.map(p =>
       `<div class="prog"><div class="prog-head"><div class="prog-name">${esc(p.name)}</div><div class="prog-res">${esc(p.result)}</div></div>
         <div class="chips status" role="radiogroup" aria-label="How did ${esc(p.name)} go">${LAB.s.map(o => chip({ act: 'status', arg: p.id + '|' + o[0], label: o[1], on: p.status === o[0], color: o[2], sm: true })).join('')}</div>
-        ${p.sure === false ? '<div class="hint warn">Not sure this is a program. Check it, or tap Leave out.</div>' : ''}</div>`).join('');
+        ${p.sure === false ? '<div class="hint warn">Not sure this is a program.</div>' : ''}</div>`).join('');
 
     const withheld = Writer.withheld(session.entries).map(e => ({ id: 'n' + e.id, reason: 'behavior', text: 'Quick note: ' + [e.fav, e.win, e.text].filter(Boolean).join(' · ') }));
     const left = session.left.concat(withheld);
     const groups = [['behavior', 'Behaviors'],
-      ['held', 'Held back: calming skills', 'A score on these shows a hard moment happened, so they stay out unless you tap Put back.'],
+      ['held', 'Held back: calming skills'],
       ['mastered', 'Mastered or maintained'], ['notrun', 'Not run or no data'], ['details', 'Other details']];
     const leftHtml = left.length ? `<div class="left"><button type="button" class="left-toggle" aria-expanded="${ui.showLeft}" data-act="toggleleft">
-        <span class="l">${ICON(PATH.lock, 18)}<span>Kept out of the parent note (${left.length})</span></span>${ICON(PATH.chevron, 18)}</button>
+        <span class="l">${ICON(PATH.lock, 18)}<span>Kept out (${left.length})</span></span>${ICON(PATH.chevron, 18)}</button>
         ${ui.showLeft ? groups.map(g => {
           const rows = left.filter(l => l.reason === g[0]);
           if (!rows.length) return '';
           return `<div class="left-group">${g[1]} (${rows.length})</div>${g[2] ? '<div class="hint">' + g[2] + '</div>' : ''}` + rows.map(l =>
-            `<div class="left-row"><div class="left-text${l.text ? '' : ' dim'}">${l.text ? esc(l.text) : 'Hidden after reload'}</div>
+            `<div class="left-row"><div class="left-text${l.text ? '' : ' dim'}">${l.text ? esc(l.text) : 'Cleared on reload'}</div>
             ${l.text ? `<button type="button" class="pill" data-act="putback" data-arg="${l.id}">Put back</button>` : ''}</div>`).join('');
-        }).join('') + '<div class="hint" style="margin-top:8px">Only on your screen. These never appear in the parent note.</div>' : ''}</div>` : '';
+        }).join('') : ''}</div>` : '';
 
     return `<div class="stack" style="display:flex;flex-direction:column;gap:12px">
-      <div class="note-head"><h2 class="card-title">Check these</h2><div class="small">${plural(session.items.length, 'program found', 'programs found')} · read with ${session.readBy === 'model' ? 'learned model + rules' : 'rules'}</div></div>
-      ${session.items.length ? progs : '<div class="card"><div class="small">No programs found in that text. Check what was pasted, or add them below.</div></div>'}
+      <div class="note-head"><h2 class="card-title">Check these</h2><div class="small">${plural(session.items.length, 'program', 'programs')}</div></div>
+      ${session.items.length ? progs : '<div class="card"><div class="small">No programs found. Add them below.</div></div>'}
       ${addProgramCard()}
       ${leftHtml}
       <div class="btnrow"><button type="button" class="btn" data-act="pastenew">Paste again</button>
-      <button type="button" class="btn teal grow" data-act="gonote">Write my note</button></div></div>`;
+      <button type="button" class="btn teal grow" data-act="gonote">Go to note</button></div></div>`;
   }
 
   // ----- Note -----
@@ -312,29 +304,29 @@
     return `<div class="stack" style="display:flex;flex-direction:column;gap:14px">
       <section class="card" aria-label="Note settings">
         <div class="field"><div class="label" id="g-pro">Pronoun</div><div class="chips" role="radiogroup" aria-labelledby="g-pro">${radio('pronoun', [['he', 'He'], ['she', 'She'], ['they', 'They']], prefs.pronoun)}</div></div>
-        <div class="field"><label class="label" for="firstname">First name (optional, never saved)</label>
-          <input class="in" id="firstname" data-key="name" type="text" value="${esc(session.name)}" placeholder="Leave blank to say “your child”" autocomplete="off"></div>
+        <div class="field"><label class="label" for="firstname">First name (optional)</label>
+          <input class="in" id="firstname" data-key="name" type="text" value="${esc(session.name)}" placeholder="Leave blank for “your child”" autocomplete="off"></div>
         <div class="field"><div class="label" id="g-len">Length</div><div class="chips" role="radiogroup" aria-labelledby="g-len">${radio('length', [['short', 'Short'], ['standard', 'Standard']], prefs.length)}</div></div>
       </section>
       <section class="card note-card" aria-label="Note for parents">
         <div class="note-head"><h2 class="card-title">Note for parents</h2>
           <button type="button" class="pill" data-act="reword">${ICON(PATH.refresh, 16)}Reword</button></div>
-        <textarea class="ta note-ta" id="notebox" data-key="notebox" aria-label="Note for parents" placeholder="Log something or read your summary, and your note will appear here.">${esc(note)}</textarea>
-        <div class="hint">You can edit the text. Changing the pronoun, name, length or wording starts the note over.</div>
+        <textarea class="ta note-ta" id="notebox" data-key="notebox" aria-label="Note for parents" placeholder="Your note will show up here.">${esc(note)}</textarea>
+        <div class="hint">Changing a setting or tapping Reword starts the note over.</div>
         <button type="button" class="btn copy${ui.copied ? ' done' : ''}" id="copybtn" data-act="copy" ${note ? '' : 'disabled'}>${ICON(PATH.copy)}<span>${ui.copied ? 'Copied' : 'Copy note'}</span></button>
-        ${ui.copyFailed ? '<div class="err">This browser blocked copying. Select the text above and copy it by hand.</div>' : ''}
+        ${ui.copyFailed ? '<div class="err">Copy was blocked. Select the text and copy it yourself.</div>' : ''}
       </section>
-      <section class="card" aria-label="What is in this note"><div class="label">What’s in this note</div>
-        <div class="tagrow"><span class="tag">${plural(incl, 'program', 'programs')}</span><span class="tag">${plural(nb, 'bathroom trip', 'bathroom trips')}</span>
-        <span class="tag">${plural(nm, 'meal', 'meals')}</span><span class="tag">${plural(Math.max(0, nn), 'note', 'notes')}</span></div>
-        <div class="small">${leftN ? plural(leftN, 'line was', 'lines were') + ' kept out of the note.' : 'Nothing was kept out.'}</div></section>
-      <button type="button" class="btn danger${ui.confirmDone ? ' armed' : ''}" style="flex:none;width:100%;min-height:56px" data-act="done">${ui.confirmDone ? 'Tap again to clear everything' : 'Done with this client: clear session'}</button>
+      <section class="card" aria-label="What is in this note"><div class="label">In this note</div>
+        <div class="tagrow">${[[incl, 'program', 'programs'], [nb, 'bathroom trip', 'bathroom trips'], [nm, 'meal', 'meals'], [Math.max(0, nn), 'note', 'notes']]
+          .filter(t => t[0] > 0).map(t => `<span class="tag">${plural(t[0], t[1], t[2])}</span>`).join('')}</div>
+        ${leftN ? `<div class="small">${plural(leftN, 'line', 'lines')} kept out</div>` : ''}</section>
+      <button type="button" class="btn danger${ui.confirmDone ? ' armed' : ''}" style="flex:none;width:100%;min-height:56px" data-act="done">${ui.confirmDone ? 'Tap again to clear' : 'Clear session'}</button>
     </div>`;
   }
 
   function view() {
     const pane = ui.tab === 'log' ? logPane() : (ui.tab === 'programs' ? programsPane() : notePane());
-    return `<div class="col">${header()}${privacy()}${ui.setupOpen ? setupCard() : ''}${tabs()}<main role="tabpanel">${pane}</main></div>`;
+    return `<div class="col">${header()}${ui.setupOpen ? setupCard() : ''}${tabs()}<main role="tabpanel">${pane}</main></div>`;
   }
 
   function render() {

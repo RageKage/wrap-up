@@ -253,7 +253,7 @@ classifier learns from your corrected labels.
    Keys: 1 to 7 set the label, Enter accepts, J and K move. Click "Mark summary reviewed" when done. Saves as you go.
 4. **Train.** `npm run train`. Each summary is read by a model trained on all the *others*, and the result is compared
    with the rules on the same lines. Add `--install` to make the app use the model.
-5. **Use.** The Programs tab says "read with learned model + rules" or just "rules", so you can always tell.
+5. **Use.** The app uses the model when `js/model.js` has one (`session.readBy` records which reader was used) and the rules otherwise. The screen no longer says which.
 
 Safeguards:
 
