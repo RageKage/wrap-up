@@ -1,0 +1,61 @@
+ADAPTIVE SKILLS LESSONS
+- IN PROGRESS: Receptive Identification of Letters
+  - SD: Behavior technician places an array of 4 letter cards on the table and states "Touch the letter _____".
+  - Response: Client touches the corresponding letter card within 3 seconds.
+    - Targets:
+      - Target: Letter A (Independent) FS: 4
+        - Progress: 100% of opportunities
+      - Target: Letter M (Gesture) FS: 4
+        - Progress: 75% of opportunities
+      - Target: Letter S (Positional) FS: 4
+        - Progress: 50% of opportunities
+- IN PROGRESS: Counting with 1:1 Correspondence
+  - SD: Behavior technician places a group of counting bears on the table and states "Count how many".
+  - Response: Client touches each bear once while stating the ascending number sequence accurately.
+    - Targets:
+      - Target: Array of 3 bears (Independent)
+        - Progress: 100% of opportunities
+      - Target: Array of 5 bears (Gesture)
+        - Progress: 60% of opportunities
+      - Target: Array of 8 bears (Model)
+        - Progress: 20% of opportunities
+- IN PROGRESS: Tracing Name
+  - SD: Behavior technician places a worksheet with dotted letters and a pencil in front of client, stating "Write your name".
+  - Response: Client grasps pencil with tripod grip and traces each letter within 1/4 inch of the dotted lines.
+    - Targets:
+      - Target: First letter (Independent)
+        - Progress: 100% of opportunities
+      - Target: Remaining letters (Partial Physical)
+        - Progress: 50% of opportunities
+- IN PROGRESS: Identifying Colors
+  - SD: Behavior technician presents a field of 4 colored blocks and states "Give me _____".
+  - Response: Client picks up the requested colored block and places it in the technician's hand.
+    - Targets:
+      - Target: Red (Independent) FS: 4
+        - Progress: 100% of opportunities
+      - Target: Yellow (Gesture) FS: 4
+        - Progress: 80% of opportunities
+      - Target: Green (Gesture) FS: 4
+        - Progress: 40% of opportunities
+- IN PROGRESS: Waiting with Visual Timer
+  - SD: Behavior technician sets visual timer and states "Wait until the red is gone".
+  - Response: Client keeps hands to self and remains in designated area until timer beeps.
+    - Targets:
+      - Target: 1 minute 30 seconds (Visual)
+        - Progress: 83% of opportunities
+PROBLEM BEHAVIORS
+- Off-Task / Work Refusal
+  - 4 times per hour.
+  - Replacement Behaviors
+    - Functional Communication Training - Requesting Help (Function: Escape)
+      - 3 times per hour.
+- Swiping Materials off Desk
+  - 2 times per hour.
+  - Replacement Behaviors
+    - Functional Communication Training - Requesting Break (Function: Escape)
+      - 1 times per hour.
+- Tantrum
+  - an average duration per episode of 2.10 minute.
+  - Replacement Behaviors
+    - Token Board Check-In (Function: Tangible)
+      - 4 times per hour.

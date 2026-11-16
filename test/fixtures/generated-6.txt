@@ -1,0 +1,55 @@
+ADAPTIVE SKILLS LESSONS
+- IN PROGRESS: Brushing Teeth
+  - SD: Behavior technician walks client to the bathroom sink and states "Time to brush your teeth".
+  - Response: Client completes each step of the toothbrushing task analysis.
+    - Targets:
+      - Target: Picks up toothbrush (Independent)
+        - Progress: 100% of opportunities
+      - Target: Applies pea-sized toothpaste (Gesture)
+        - Progress: 67% of opportunities
+      - Target: Brushes top left quadrant for 10 seconds (Model)
+        - Progress: 33% of opportunities
+      - Target: Brushes bottom right quadrant for 10 seconds (Partial Physical)
+        - Progress: 0% of opportunities
+      - Target: Rinses mouth and spits into sink (Gesture)
+        - Progress: 67% of opportunities
+- IN PROGRESS: Putting on Jacket
+  - SD: Behavior technician holds out client's jacket and states "Put your jacket on".
+  - Response: Client puts arms through sleeves and pulls zipper up to chest.
+    - Targets:
+      - Target: Places right arm in sleeve (Independent)
+        - Progress: 100% of opportunities
+      - Target: Places left arm in sleeve (Gesture)
+        - Progress: 80% of opportunities
+      - Target: Connects zipper pin (Full Physical)
+        - Progress: 0% of opportunities
+      - Target: Pulls zipper up (Partial Physical)
+        - Progress: 40% of opportunities
+- IN PROGRESS: Utensil Use - Fork
+  - SD: Behavior technician places a plate with bite-sized food and a fork in front of client at the dining table.
+  - Response: Client picks up the fork, stabs a piece of food, and brings it to their mouth without using fingers.
+    - Targets:
+      - Target: Stabs food item (Gesture)
+        - Progress: 88% of opportunities
+      - Target: Brings fork to mouth cleanly (Independent)
+        - Progress: 75% of opportunities
+- IN PROGRESS: Throwing Trash Away
+  - SD: Client finishes a snack and wrapper remains on the table; behavior technician states "Clean up your trash".
+  - Response: Client picks up the trash, walks to the wastebasket, and drops it inside.
+    - Targets:
+      - Target: Picks up wrapper and walks to bin (Independent)
+        - Progress: 100% of opportunities
+PROBLEM BEHAVIORS
+- Mouthing Non-Edible Objects
+  - 8 times per hour.
+  - Replacement Behaviors
+    - Chewy Tube Utilization (Function: Automatic / Sensory)
+      - 6 times per hour.
+- Eloping from Table
+  - 3 times per hour.
+  - Replacement Behaviors
+    - Functional Communication Training - "All done" (Function: Escape)
+      - 2 times per hour.
+- Hand Flapping - Baseline
+  - Problem Behavior: Bilateral hand flapping
+    - an average duration per episode of 0.35 minute.

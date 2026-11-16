@@ -1,0 +1,47 @@
+ADAPTIVE SKILLS LESSONS
+- IN PROGRESS: Identifying Emotions in Others
+  - SD: Behavior technician presents a photo card of a facial expression and asks "How are they feeling?".
+  - Response: Client vocally labels the depicted emotion accurately within 5 seconds.
+    - Targets:
+      - Target: Happy (Independent) FS: 3
+        - Progress: 100% of opportunities
+      - Target: Frustrated (Partial Verbal) FS: 3
+        - Progress: 67% of opportunities
+      - Target: Surprised (Full Verbal) FS: 3
+        - Progress: 33% of opportunities
+- IN PROGRESS: Accepting Changes in Schedule
+  - SD: Behavior technician reviews visual schedule, removes a planned activity card, and replaces it with a "Surprise" card.
+  - Response: Client acknowledges the schedule change without engaging in arguing or vocal protests.
+    - Targets:
+      - Target: Preferred activity swapped for neutral activity (Visual)
+        - Progress: 75% of opportunities
+- IN PROGRESS: Self-Regulation - Zones Check-In
+  - SD: Client exhibits early signs of agitation (clenched fists, raised voice), technician points to Zones chart and asks "What zone are you in?".
+  - Response: Client identifies their current zone and selects a corresponding calming strategy.
+    - Targets:
+      - Target: Yellow Zone identification (Gesture)
+        - Progress: 80% of opportunities
+      - Target: Selects wall push-ups (Visual)
+        - Progress: 60% of opportunities
+- IN PROGRESS: Coping with Mistakes
+  - SD: Client makes an error on a drawing or worksheet, behavior technician states "Mistakes happen, how can we fix it?".
+  - Response: Client uses an eraser or asks for a new sheet without tearing paper or breaking pencils.
+    - Targets:
+      - Target: Erasing writing error (Verbal)
+        - Progress: 86% of opportunities
+PROBLEM BEHAVIORS
+- Verbal Aggression / Threats
+  - 2 times per hour.
+  - Replacement Behaviors
+    - Functional Communication Training - Requesting Cool-Down Space (Function: Escape)
+      - 3 times per hour.
+- Property Destruction - Tearing Paper
+  - 1 times per hour.
+  - Replacement Behaviors
+    - Asking for Help / New Sheet (Function: Escape)
+      - 2 times per hour.
+- Tantrum
+  - an average duration per episode of 4.20 minute.
+  - Replacement Behaviors
+    - Self-regulation - Counting to 10 (Function: Escape)
+      - 1 times per hour.

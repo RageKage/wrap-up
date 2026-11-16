@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'">
+<title>Review labels</title>
+<style>
+  :root { --paper:#F6F3EE; --card:#fff; --ink:#1D2B2A; --ink2:#41524F; --muted:#53625F; --line:#E2DBCD; --edge:#CFC8B9; --teal:#0F766E; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  button { font:inherit; color:inherit; cursor:pointer; }
+  :focus-visible { outline:3px solid #1D5FA8; outline-offset:2px; }
+  header { display:flex; align-items:center; gap:16px; padding:14px 20px; background:#fff; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:2; flex-wrap:wrap; }
+  h1 { font-size:20px; margin:0; }
+  #status { margin-left:auto; color:var(--muted); font-size:14px; }
+  .layout { display:flex; gap:20px; padding:20px; align-items:flex-start; max-width:1200px; margin:0 auto; }
+  nav { flex:0 0 220px; display:flex; flex-direction:column; gap:8px; }
+  .doc { text-align:left; padding:10px 12px; border:2px solid var(--line); border-radius:12px; background:#fff; }
+  .doc[aria-current="true"] { border-color:var(--teal); }
+  .doc small { display:block; color:var(--muted); }
+  .pillok { display:inline-block; padding:1px 8px; border-radius:999px; background:#E3F1EE; color:#0B4F49; font-size:12px; font-weight:700; margin-left:6px; }
+  main { flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:12px; }
+  .bar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .btn { padding:9px 14px; border-radius:10px; border:2px solid var(--edge); background:#fff; font-weight:600; }
+  .btn.primary { background:var(--teal); border-color:var(--teal); color:#fff; }
+  .btn[aria-pressed="true"] { background:#1D2B2A; border-color:#1D2B2A; color:#fff; }
+  details { background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 14px; }
+  summary { cursor:pointer; font-weight:600; }
+  dl { margin:10px 0 0; display:grid; grid-template-columns:100px 1fr; gap:6px 12px; }
+  dt { font-weight:700; } dd { margin:0; color:var(--ink2); }
+  .row { display:flex; gap:12px; align-items:flex-start; padding:10px 12px; background:#fff; border:2px solid var(--line); border-radius:12px; }
+  .row.cur { border-color:#1D5FA8; box-shadow:0 0 0 2px #B8D3EE; }
+  .row.needs { background:#FFF9EC; }
+  .row.done { opacity:.75; }
+  .num { flex:0 0 28px; color:var(--muted); font-variant-numeric:tabular-nums; padding-top:4px; text-align:right; }
+  .body { flex:1 1 0; min-width:0; }
+  .text { overflow-wrap:anywhere; }
+  .why { font-size:13px; color:#7A4A12; margin-top:2px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; flex:0 1 420px; justify-content:flex-end; }
+  .chip { padding:5px 10px; border-radius:999px; border:2px solid var(--edge); background:#fff; font-size:13px; font-weight:600; }
+  .chip kbd { font:inherit; opacity:.6; margin-right:4px; }
+  .chip[aria-checked="true"] { color:#fff; border-color:transparent; }
+  .empty { padding:30px; text-align:center; color:var(--muted); background:#fff; border:2px dashed var(--edge); border-radius:12px; }
+  @media (max-width: 800px) { .layout { flex-direction:column; } nav { flex:none; width:100%; } .row { flex-wrap:wrap; } .chips { flex:1 1 100%; justify-content:flex-start; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Review labels</h1>
+  <span id="progress"></span>
+  <span id="status" role="status"></span>
+</header>
+<div class="layout">
+  <nav id="docs" aria-label="Summaries"></nav>
+  <main id="main"></main>
+</div>
+<script>
+(function () {
+  'use strict';
+  var LABELS = ['program', 'result', 'notrun', 'technique', 'narrative', 'behavior', 'meta'];
+  var COLOR = { program: '#0F766E', result: '#1D5FA8', notrun: '#4B5563', technique: '#B45309', narrative: '#2B2760', behavior: '#B42318', meta: '#6B7A77' };
+  var HELP = {
+    program: 'The name of a skill being taught (even if its score is on the same line).',
+    result: 'Only a score, like 8/10 or 70%, with no skill name.',
+    notrun: 'Says a program was not run, not targeted, or has no data.',
+    technique: 'How it was taught: prompts, fading, reinforcers, procedures, target lists.',
+    narrative: 'A sentence or comment about what happened or how the child did.',
+    behavior: 'Tantrums, aggression, self-injury, elopement, crying, refusal.',
+    meta: 'Header info: title, date, time, provider, client.'
+  };
+
+  var $docs = document.getElementById('docs'), $main = document.getElementById('main');
+  var $status = document.getElementById('status'), $progress = document.getElementById('progress');
+  var list = [], doc = null, filter = 'needs', cur = 0, touched = {}, timer = null;
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function setStatus(t) { $status.textContent = t; }
+
+  function api(method, url, body) {
+    return fetch(url, { method: method, headers: { 'content-type': 'application/json', 'x-wrapup': '1' }, body: body ? JSON.stringify(body) : undefined })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || r.status); return j; }); });
+  }
+
+  function loadList(openName) {
+    return api('GET', '/api/docs').then(function (l) {
+      list = l;
+      var pick = openName || (doc && doc.name) || (list.filter(function (d) { return !d.reviewed; })[0] || list[0] || {}).name;
+      renderNav();
+      if (pick) return openDoc(pick);
+      $main.innerHTML = '<div class="empty">No drafts yet.<br>Run <b>npm run draft</b> to draft labels for the summaries in data/raw.</div>';
+    });
+  }
+
+  function openDoc(name) {
+    return flush().then(function () { return api('GET', '/api/docs/' + encodeURIComponent(name)); }).then(function (d) {
+      doc = d; touched = {}; cur = 0; render(); renderNav();
+    });
+  }
+
+  function renderNav() {
+    $docs.innerHTML = list.map(function (d) {
+      return '<button class="doc" data-name="' + esc(d.name) + '" aria-current="' + (doc && doc.name === d.name) + '">' + esc(d.name) +
+        (d.reviewed ? '<span class="pillok">reviewed</span>' : '') +
+        '<small>' + d.lines + ' lines' + (d.reviewed ? '' : ', ' + d.needs + ' to look at') + '</small></button>';
+    }).join('');
+  }
+
+  function visible() {
+    var out = [];
+    doc.lines.forEach(function (l, i) {
+      if (filter === 'all' || !l.agree || touched[i]) out.push(i);
+    });
+    return out;
+  }
+
+  function remaining() { return doc.lines.filter(function (l) { return !l.agree && !l.confirmed; }).length; }
+
+  function render() {
+    if (!doc) return;
+    var vis = visible();
+    if (vis.indexOf(cur) === -1) cur = vis[0] != null ? vis[0] : 0;
+    $progress.textContent = doc.name + ': ' + remaining() + ' left to look at';
+    var rows = vis.map(function (i) {
+      var l = doc.lines[i];
+      var needs = !l.agree && !l.confirmed;
+      var why = (!l.agree && l.model) ? '<div class="why">Model said <b>' + esc(l.model) + '</b>, rules said <b>' + esc(l.rules) + '</b>.</div>' : '';
+      var chips = LABELS.map(function (lab, k) {
+        var on = l.label === lab;
+        return '<button class="chip" role="radio" aria-checked="' + on + '" data-i="' + i + '" data-label="' + lab + '"' + (on ? ' style="background:' + COLOR[lab] + '"' : '') + '><kbd>' + (k + 1) + '</kbd>' + lab + '</button>';
+      }).join('');
+      return '<div class="row' + (needs ? ' needs' : (l.confirmed || touched[i] ? ' done' : '')) + (i === cur ? ' cur' : '') + '" data-i="' + i + '">' +
+        '<div class="num">' + (i + 1) + '</div><div class="body"><div class="text">' + esc(l.text) + '</div>' + why + '</div>' +
+        '<div class="chips" role="radiogroup" aria-label="Label for line ' + (i + 1) + '">' + chips + '</div></div>';
+    }).join('');
+    var help = '<details><summary>What the labels mean</summary><dl>' + LABELS.map(function (lab) {
+      return '<dt style="color:' + COLOR[lab] + '">' + lab + '</dt><dd>' + HELP[lab] + '</dd>';
+    }).join('') + '</dl></details>';
+    var bar = '<div class="bar"><button class="btn" id="f-needs" aria-pressed="' + (filter === 'needs') + '">Needs a look</button>' +
+      '<button class="btn" id="f-all" aria-pressed="' + (filter === 'all') + '">All lines</button>' +
+      '<span style="color:#53625F;font-size:14px">Keys: 1 to 7 set the label, Enter accepts it, J and K move.</span>' +
+      '<button class="btn primary" id="done" style="margin-left:auto">' + (doc.reviewed ? 'Reviewed (undo)' : 'Mark summary reviewed') + '</button></div>';
+    $main.innerHTML = bar + help + (rows || '<div class="empty">Nothing needs a look in this summary. Switch to All lines to double-check.</div>');
+    var curRow = $main.querySelector('.row.cur');
+    if (curRow && curRow.scrollIntoView) curRow.scrollIntoView({ block: 'nearest' });
+  }
+
+  // Saves the summary that was edited (not whichever one is open when the timer fires),
+  // and is flushed right away when you switch summaries so no edit is lost.
+  var pendingDoc = null;
+
+  function save() {
+    setStatus('Saving…');
+    pendingDoc = doc;
+    clearTimeout(timer);
+    timer = setTimeout(flush, 400);
+  }
+
+  function flush() {
+    clearTimeout(timer);
+    timer = null;
+    if (!pendingDoc) return Promise.resolve();
+    var d = pendingDoc;
+    pendingDoc = null;
+    return api('PUT', '/api/docs/' + encodeURIComponent(d.name), d).then(function () {
+      if (!pendingDoc) setStatus('Saved');
+      var item = list.filter(function (x) { return x.name === d.name; })[0];
+      if (item) {
+        item.reviewed = d.reviewed;
+        item.needs = d.lines.filter(function (l) { return !l.agree && !l.confirmed; }).length;
+        renderNav();
+      }
+    }).catch(function (e) { setStatus('Could not save: ' + e.message); });
+  }
+
+  function setLabel(i, label) {
+    var l = doc.lines[i];
+    l.label = label; l.confirmed = true; touched[i] = true;
+    save();
+  }
+
+  function advance() {
+    var vis = visible();
+    var pos = vis.indexOf(cur);
+    var next = vis.filter(function (i) { return i > cur && !doc.lines[i].confirmed && !doc.lines[i].agree; })[0];
+    cur = next != null ? next : (vis[pos + 1] != null ? vis[pos + 1] : cur);
+  }
+
+  $docs.addEventListener('click', function (e) {
+    var b = e.target.closest('.doc');
+    if (b) openDoc(b.getAttribute('data-name'));
+  });
+
+  $main.addEventListener('click', function (e) {
+    var chip = e.target.closest('.chip');
+    if (chip) {
+      var i = parseInt(chip.getAttribute('data-i'), 10);
+      cur = i; setLabel(i, chip.getAttribute('data-label')); advance(); render(); return;
+    }
+    var row = e.target.closest('.row');
+    if (row) { cur = parseInt(row.getAttribute('data-i'), 10); render(); return; }
+    if (e.target.id === 'f-needs') { filter = 'needs'; render(); }
+    else if (e.target.id === 'f-all') { filter = 'all'; render(); }
+    else if (e.target.id === 'done') {
+      if (!doc.reviewed && remaining() > 0 && !confirm(remaining() + ' lines are still marked as needing a look. Mark the summary reviewed anyway?')) return;
+      doc.reviewed = !doc.reviewed; save(); render();
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (!doc || e.metaKey || e.ctrlKey || e.altKey) return;
+    var t = e.target && e.target.tagName;
+    if (t === 'INPUT' || t === 'TEXTAREA') return;
+    var vis = visible(), pos = vis.indexOf(cur);
+    if (e.key >= '1' && e.key <= '7') { e.preventDefault(); setLabel(cur, LABELS[parseInt(e.key, 10) - 1]); advance(); render(); }
+    else if (e.key === 'Enter') { e.preventDefault(); doc.lines[cur].confirmed = true; touched[cur] = true; save(); advance(); render(); }
+    else if (e.key === 'j' || e.key === 'ArrowDown') { e.preventDefault(); if (vis[pos + 1] != null) { cur = vis[pos + 1]; render(); } }
+    else if (e.key === 'k' || e.key === 'ArrowUp') { e.preventDefault(); if (pos > 0) { cur = vis[pos - 1]; render(); } }
+  });
+
+  loadList().catch(function (e) { $main.innerHTML = '<div class="empty">Could not load: ' + esc(e.message) + '</div>'; });
+})();
+</script>
+</body>
+</html>

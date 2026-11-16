@@ -1,0 +1,47 @@
+ADAPTIVE SKILLS LESSONS
+- IN PROGRESS: Tolerating Haircut Clippers
+  - SD: Behavior technician holds turned-off clippers near client's shoulder and states "Clippers near hair".
+  - Response: Client remains seated calmly without pushing clippers away or crying for the target duration.
+    - Targets:
+      - Target: Clippers off touching shoulder - 10 seconds (Visual)
+        - Progress: 100% of opportunities
+      - Target: Clippers on held 6 inches from ear - 10 seconds (Verbal)
+        - Progress: 75% of opportunities
+      - Target: Clippers on touching back of neck - 5 seconds (Model)
+        - Progress: 25% of opportunities
+- IN PROGRESS: Tolerating Hand Lotion Application
+  - SD: Behavior technician places a dime-sized amount of lotion on client's hand and states "Rub lotion in".
+  - Response: Client rubs hands together until lotion is absorbed without wiping hands on clothing.
+    - Targets:
+      - Target: Backs of hands (Model)
+        - Progress: 60% of opportunities
+      - Target: Palms and fingers (Partial Physical)
+        - Progress: 40% of opportunities
+- IN PROGRESS: Wearing Headphones in Loud Environments
+  - SD: Ambient noise exceeds 70 dB or group transition begins; technician offers noise-canceling headphones.
+  - Response: Client places headphones over ears and keeps them on during the activity.
+    - Targets:
+      - Target: Assembly transition - 5 minutes (Gesture)
+        - Progress: 80% of opportunities
+- IN PROGRESS: Tolerating Nail Trimming
+  - SD: Behavior technician holds client's hand and touches nail clippers to fingernail tip.
+  - Response: Client keeps hand still without pulling away while technician clips one nail.
+    - Targets:
+      - Target: Index finger (Visual)
+        - Progress: 100% of opportunities
+      - Target: Thumb (Verbal)
+        - Progress: 50% of opportunities
+PROBLEM BEHAVIORS
+- Self-Injurious Behavior (SIB) - Head Banging
+  - 0 times per minute.
+  - Replacement Behaviors
+    - Squeezing Stress Ball (Function: Automatic / Sensory)
+      - 3 times per hour.
+- Covering Ears and Screaming
+  - 2 times per hour.
+  - Replacement Behaviors
+    - Functional Communication Training - "Too loud" (Function: Escape)
+      - 4 times per hour.
+- Spitting - Baseline
+  - Problem Behavior: Spitting on floor
+    - 1 times per hour.

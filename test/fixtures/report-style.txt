@@ -1,0 +1,53 @@
+Date of Service: March 4, 2026
+Session Time: 9:00 AM – 11:00 AM (2.0 Hours)
+Location: Clinic
+Provider: [Provider Name, RBT]
+Supervising BCBA: [Supervisor Name, BCBA, LBA]
+CPT Code: 97153 (Adaptive Behavior Treatment by Protocol)
+Session Overview & Antecedents
+
+* Environment & Setting: Session took place in the clinic's table-top room. Minimal distractions were present and the door was closed during work time.
+* Client Presentation: J.T. arrived calm, alert, and ready to work. Parent reported J.T. slept well and ate breakfast before the session.
+* Participants Present: Client, RBT, and Father (present in the lobby and joined a short caregiver check-in at the end of the session).
+
+Skill Acquisition Programs
+1. Labeling Common Objects
+
+* Target: Independently label 20 common household objects when shown a picture or the item (e.g., "What is it?" - "cup").
+* Prompting Strategy: Model prompt faded to a delayed prompt (2 seconds).
+* Data/Progress: 85% independent (17/20 opportunities). J.T. needed a model prompt on the first 3 items of a new set, then labeled the rest independently.
+
+2. Following Two-Step Instructions
+
+* Target: Follow two-step directions in the classroom without repeating the instruction (e.g., "Get your backpack and put it on the hook.").
+* Prompting Strategy: Gestural prompts faded to a verbal reminder after the first step.
+* Data/Progress: 60% independent (6/10 trials). J.T. completed the first step every time but needed a reminder for the second step on 4 trials.
+
+3. Cooperative Play & Sharing
+
+* Target: Share materials with a peer and take turns during a structured art activity for up to 8 minutes.
+* Prompting Strategy: Verbal rule review before starting, then a gestural reminder as needed.
+* Data/Progress: 95% independent (19/20 turns). J.T. handed over the glue stick when asked and waited for the peer to finish before taking the next turn.
+
+Behavior Reduction & Maladaptive Behaviors
+1. Property Destruction (Throwing Materials)
+
+* Operational Definition: Throwing or sweeping materials off the table so that they land on the floor.
+* Frequency/Duration: 2 instances (Duration: 10 seconds and 15 seconds).
+* Antecedent/Consequence: Both instances occurred right after a non-preferred task was presented. RBT calmly blocked access to the materials, redirected J.T. to the task, and prompted a "Break, please" request.
+
+2. Verbal Protest / Crying
+
+* Operational Definition: Crying or loud vocalizations above conversational volume lasting more than 5 seconds.
+* Frequency/Duration: 1 instance (Duration: 30 seconds).
+* Antecedent/Consequence: Occurred when the art activity ended. RBT used planned ignoring while offering a choice between two next activities. J.T. calmed within 30 seconds and chose the puzzle.
+
+Reinforcement & Prompting Summary
+
+* Reinforcers Used: Behavior-specific praise, stickers, high-fives, a token board (4 tokens for a 2-minute break), and bubbles.
+* Generalization & Maintenance: Previously mastered matching targets (colors and shapes) were mixed in throughout the session and maintained at 100% accuracy.
+
+Caregiver Involvement & Plan for Next Session
+
+* Caregiver Update: Reviewed session data with Father during the final 10 minutes. Modeled how to prompt the "Break, please" request prior to the escalation of throwing materials during homework time.
+* Next Steps: Continue current prompting levels for two-step instructions. Introduce one new play target next session if J.T. reaches 80% across two consecutive sessions.

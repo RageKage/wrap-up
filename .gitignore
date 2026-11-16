@@ -1,0 +1,8 @@
+# Real session summaries and everything derived from them stay on this computer. They are never published.
+data/
+test/fixtures/real-format*.txt
+test/real-format-*.test.js
+eval/last-run*.json
+.claude/
+node_modules/
+.DS_Store

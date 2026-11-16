@@ -1,0 +1,57 @@
+ADAPTIVE SKILLS LESSONS
+- IN PROGRESS: Street Crossing Safety
+  - SD: Client and behavior technician approach a crosswalk curb, technician states "We are at the street".
+  - Response: Client stops at the curb, looks left-right-left, and waits for technician's verbal cue before stepping off.
+    - Targets:
+      - Target: Stops at curb without prompt (Independent)
+        - Progress: 100% of opportunities
+      - Target: Looks left, right, left (Gesture)
+        - Progress: 67% of opportunities
+      - Target: Waits for "Walk" cue (Verbal)
+        - Progress: 100% of opportunities
+- IN PROGRESS: Stating Personal Information
+  - SD: Behavior technician asks client for identifying safety information during roleplay.
+  - Response: Client states or shows ID card containing accurate personal details.
+    - Targets:
+      - Target: Full name (Independent)
+        - Progress: 100% of opportunities
+      - Target: Caregiver phone number (Visual)
+        - Progress: 50% of opportunities
+      - Target: Home address (Full Verbal)
+        - Progress: 25% of opportunities
+- IN PROGRESS: Folding Laundry
+  - SD: Behavior technician places a basket of clean clothes on the table and states "Fold your clothes".
+  - Response: Client folds each clothing item neatly and places it in a stack.
+    - Targets:
+      - Target: Hand towels (Independent)
+        - Progress: 100% of opportunities
+      - Target: T-shirts (Model)
+        - Progress: 60% of opportunities
+      - Target: Pants (Partial Physical)
+        - Progress: 40% of opportunities
+- IN PROGRESS: Preparing a Simple Snack
+  - SD: Behavior technician places ingredients on the counter and states "Make your snack".
+  - Response: Client follows visual recipe strip to assemble snack and puts ingredients away.
+    - Targets:
+      - Target: Pours cereal into bowl (Independent)
+        - Progress: 100% of opportunities
+      - Target: Pours milk to fill line (Gesture)
+        - Progress: 75% of opportunities
+      - Target: Returns milk to refrigerator (Verbal)
+        - Progress: 50% of opportunities
+PROBLEM BEHAVIORS
+- Eloping in Community Settings
+  - 0 times per hour.
+  - Replacement Behaviors
+    - Walking with Technician / Staying within 3 feet (Function: Tangible)
+      - 6 times per hour.
+- Inappropriate Touching of Strangers' Items
+  - 1 times per hour.
+  - Replacement Behaviors
+    - Hands in Pockets / Holding Fidget (Function: Automatic / Sensory)
+      - 5 times per hour.
+- Perseverative Questioning
+  - 4 times per hour.
+  - Replacement Behaviors
+    - Checking Visual Schedule / Writing Question Down (Function: Attention)
+      - 3 times per hour.

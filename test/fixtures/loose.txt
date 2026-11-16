@@ -1,0 +1,11 @@
+Mand training
+During the first 4 trials after transitioning to the new game board, KR initiated requests independently.
+Overall: 7/10 independent
+Prompt fading: echo -> partial echo -> independent
+Sit and attend
+Time delay 3 seconds
+80%
+Great job today, KR was so excited about the new puzzle and kept asking for more turns.
+Pretend play
+Full physical prompt to partial physical prompt
+3/10

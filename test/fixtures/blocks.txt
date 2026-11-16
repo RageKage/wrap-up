@@ -1,0 +1,32 @@
+SESSION SUMMARY
+Date: Tue 11/14   Time: 9:00 AM - 12:00 PM
+Provider: Staff   Client: KR
+
+Program: Requesting (Mand)
+Targets: more, help, open, my turn
+Prompt: Echo fading, modeling
+Procedure: Time delay 3 seconds
+Result: 8/10 independent (80%)
+Data progress: During the first 4 trials after transitioning to a new game board, KR initiated requests independently, then required a model on the remaining trials.
+
+Program: Following 2-step instructions
+Prompt: Gestural prompt, most-to-least
+Result: 5/10 (50%)
+Progress: KR needed a gestural prompt on 3 trials and was independent on the rest.
+
+Program: Labeling (Tact) common objects
+Procedure: Errorless teaching
+Result: 10/10 (100%)
+
+Program: Turn-taking during play
+Result: 0/5 (0%)
+Notes: KR was upset and cried when the game ended.
+
+Program: Identifying emotions
+Result: No data
+
+Program: Intraverbal fill-ins
+Status: Not run today
+
+Behavior: Tantrum - 2 episodes (3 min)
+Behavior: Self-injury (hitting self) - 1 episode
