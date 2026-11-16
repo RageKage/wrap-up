@@ -132,3 +132,10 @@ test('a page marker between a title and its data does not stop the title being f
   const r = Reader.read('Money Skills\nPage 2\nTeaching Procedure: DTT\nProgress: 16/20\n');
   assert.deepEqual(r.items.map(i => i.name + '|' + i.pct), ['Money Skills|80']);
 });
+
+test('"a few bites of lunch" is food, not biting; real biting is still a behavior', () => {
+  ['tried a few bites of the peas', 'ate one bite of pizza', 'Took another bite of toast', 'a bite of banana'].forEach(t => assert.equal(Reader.isBehavior(t), false, t));
+  ['bit a peer', 'Biting - 2 instances', 'He tried to bite staff', 'bites hand', 'bit his hand during snack', 'bit another child'].forEach(t => assert.equal(Reader.isBehavior(t), true, t));
+  // "a bit" as in "a little" is not biting
+  ['a bit tired today', 'a bit more practice', 'ate a bit of pizza', 'bit by bit'].forEach(t => assert.equal(Reader.isBehavior(t), false, t));
+});

@@ -26,10 +26,10 @@
     return new RegExp(re.source.replace(/\[- \]\?/g, '[-\\s]*').replace(/\[- \]/g, '[-\\s]+').replace(/ /g, '\\s+'), re.flags);
   }
 
-  const BEHAVIOR = ws(/(tantrum|aggress|\bhit(s|ting)?\b|self[- ]?injur|\bsib\b|elop|scream|\bcry\b|cries|crying|cried|meltdown|property destruction|\bpd\b|\bbit(e|es|ing)\b|\bspit(s|ting)?\b|non[- ]?complian|refus|maladaptive|problem behavio|behavio(u)?r|disrupt|\bbolt(ed|ing)?\b|flopp|upset|protest|\bwhin(e|es|ed|ing|y)\b|stereotyp|\bstimming\b|\bmouthing\b|out[- ]of[- ]seat|\byell|outburst|inappropriate|leaving (the )?(seat|work area|designated)|throwing materials|throws? (materials|objects|items|toys)|dropping to (the )?floor|\bpinch|hair[- ]?pull|\bintervals?\b|\bepisodes?\b|\bincidents?\b|\bper hour\b|\boccurrences?\b|\binstances?\b|self[- ]?stimulat|\btimes per (hour|minute|day|week|session)\b|\bper (hour|minute)\b|function:\s*(tangible|escape|attention|sensory|automatic|access))/i);
+  const BEHAVIOR = ws(/(tantrum|aggress|\bhit(s|ting)?\b|self[- ]?injur|\bsib\b|elop|scream|\bcry\b|cries|crying|cried|meltdown|property destruction|\bpd\b|\bbit(e|es|ing)\b|\bbit (a|an|the|his|her|their|my|another|staff|me|him|them|someone|peer|friend|himself|herself|themselves)\b|\bspit(s|ting)?\b|non[- ]?complian|refus|maladaptive|problem behavio|behavio(u)?r|disrupt|\bbolt(ed|ing)?\b|flopp|upset|protest|\bwhin(e|es|ed|ing|y)\b|stereotyp|\bstimming\b|\bmouthing\b|out[- ]of[- ]seat|\byell|outburst|inappropriate|leaving (the )?(seat|work area|designated)|throwing materials|throws? (materials|objects|items|toys)|dropping to (the )?floor|\bpinch|hair[- ]?pull|\bintervals?\b|\bepisodes?\b|\bincidents?\b|\bper hour\b|\boccurrences?\b|\binstances?\b|self[- ]?stimulat|\btimes per (hour|minute|day|week|session)\b|\bper (hour|minute)\b|function:\s*(tangible|escape|attention|sensory|automatic|access))/i);
 
-  // Phrases that contain the word "behavior" but aren't about a child's behavior (billing codes, praise, job titles).
-  const SAFE_PHRASES = ws(/(\badaptive behavio(u)?r|behavio(u)?r[- ]specific|behavio(u)?r (analyst|analysis|treatment|technician|reduction|plan|support|intervention)s?)/gi);
+  // Phrases that contain a behavior word but aren't about a child's behavior (billing codes, praise, job titles, "a few bites of lunch").
+  const SAFE_PHRASES = ws(/(\badaptive behavio(u)?r|\b(a few|few|small|big|first|last|one|two|three|another) bites?\b|\bbites? of\b|behavio(u)?r[- ]specific|behavio(u)?r (analyst|analysis|treatment|technician|reduction|plan|support|intervention)s?)/gi);
   function behaviorHit(s) {
     return BEHAVIOR.test(String(s || '').replace(SAFE_PHRASES, ' '));
   }

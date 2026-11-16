@@ -52,7 +52,7 @@ Real session summaries, labels and any trained model derived from them stay on t
 | `js/reader.js` | Pasted ABA summary in, `{ items, left }` out. `items` are programs worth telling parents about. `left` is everything kept out, with a reason. |
 | `js/classifier.js` | Tiny learned line labeler (logistic regression on hashed text features). Runs in the browser and in node, so training and the app share one definition. |
 | `js/model.js` | The trained weights, or a placeholder (`null`) so the app uses the rules. Written by `tools/train.js --install`. |
-| `js/writer.js` | Logged entries + checked programs in, parent note out. Templates, no AI. "Reword" rotates phrasings. |
+| `js/writer.js` | Logged entries + checked programs in, parent note out. Written templates, no AI and no network. "Reword" picks different pre-written phrasings (see below). |
 | `tools/` | Label drafting (`draft-labels.js`, `ollama-labeler.js`), the review screen (`review-server.js`, `review.html`), and training (`train.js`). |
 | `eval/` | `compare.js` and `gold.json`: rules vs local models on the invented fixtures. |
 | `data/` | Your real summaries and labels. Private, git-ignored, never loaded by the app. |
@@ -67,6 +67,20 @@ Real session summaries, labels and any trained model derived from them stay on t
 - Program with data but 0%: kept, shown as **Practicing** ("we're building toward...").
 - Program with no data or not run: left out automatically.
 - Great is 80% and up, Progress is 50 to 79, Practicing is under 50. Every program can be changed with the buttons or left out.
+
+### How Reword works
+
+There is no model behind it. `js/writer.js` holds about 140 pre-written phrasings in 25 lists: the opening line (a different list for
+"everything went well", "mostly practicing" and "no programs"), "we worked on", "did especially well", "made progress", "we're still building toward",
+the bathroom and meal lines, favorites, "something new today", and the closing. Each Reword click adds 1 to a counter, and every list steps to a
+different phrasing at its own pace (a step size that shares no factor with the list's length), so each click changes every part, every
+phrasing comes round, and the same combination takes hundreds of clicks to come back. The first phrasing in every list is the original wording,
+so counter 0 never changes. Rules that keep it safe and smooth: only past-tense verbs follow he, she or they, two sentences in a row never start
+with "Today", and food bites ("a few bites of the peas") are not mistaken for biting.
+
+`test/reword.test.js` builds the note for 300 clicks in seven kinds of session, three pronouns, with and without a name, short and standard, and fails
+if any click repeats the last note, contains a behavior word, jargon or a number, has a lowercase sentence start or a pronoun mismatch. The stress
+test (`npm run stress -- --seeds 12`) also checks every generated summary's note at 12 clicks.
 
 ### Reader kept-out reasons
 

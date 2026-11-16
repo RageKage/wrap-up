@@ -112,13 +112,13 @@ const WILD_PROGRAMS = [
   { plain: 'snack making', s: ['Preparing a Simple Snack', 'Identifying Emotions in Others', 'Accepting Changes in Schedule'], ab: ['Snack'] }
 ];
 const WILD_BEHAVIORS = [
-  { k: 'spinning', s: ['Spinning Objects', 'Object Spinning'], ab: 'SPN', def: 'Spinning toys for more than 10 seconds', re: /spin/i },
-  { k: 'climbing', s: ['Climbing Furniture', 'Climbing on Table'], ab: 'CLM', def: 'Climbing on furniture without permission', re: /climb/i },
-  { k: 'tearing', s: ['Tearing Materials', 'Tearing Paper'], ab: 'TRM', def: 'Ripping materials into pieces', re: /tear/i },
-  { k: 'licking', s: ['Licking Objects', 'Mouthing/Licking Objects'], ab: 'LKO', def: 'Placing tongue on objects', re: /lick/i },
-  { k: 'dumping', s: ['Dumping Materials', 'Dumping Bins'], ab: 'DMP', def: 'Emptying containers onto the floor', re: /dump/i },
+  { k: 'spinning', s: ['Spinning Objects', 'Object Spinning'], ab: 'SPN', def: 'Spinning toys for more than 10 seconds', re: /\bspin/i },
+  { k: 'climbing', s: ['Climbing Furniture', 'Climbing on Table'], ab: 'CLM', def: 'Climbing on furniture without permission', re: /\bclimb/i },
+  { k: 'tearing', s: ['Tearing Materials', 'Tearing Paper'], ab: 'TRM', def: 'Ripping materials into pieces', re: /\btear/i },
+  { k: 'licking', s: ['Licking Objects', 'Mouthing/Licking Objects'], ab: 'LKO', def: 'Placing tongue on objects', re: /\blick/i },
+  { k: 'dumping', s: ['Dumping Materials', 'Dumping Bins'], ab: 'DMP', def: 'Emptying containers onto the floor', re: /\bdump/i },
   { k: 'runaway', s: ['Running Away', 'Bolting from Table', 'Running Out of Room'], ab: 'RUN', def: 'Running away from the area', re: /running (away|out)|bolt/i },
-  { k: 'grabbing', s: ['Grabbing Items', 'Grabbing Others'], ab: 'GRB', def: 'Taking items from others', re: /grab/i },
+  { k: 'grabbing', s: ['Grabbing Items', 'Grabbing Others'], ab: 'GRB', def: 'Taking items from others', re: /\bgrab/i },
   { k: 'screech', s: ['Screeching', 'High-Pitched Vocalizations'], ab: 'SCR', def: 'High-pitched vocal sounds', re: /screech|high-pitched/i }
 ];
 

@@ -10,9 +10,9 @@ const Synth = require('./synth.js');
 const norm = (s) => Reader.cleanName(s).toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
 const same = (a, b) => { const x = norm(a), y = norm(b); return !!x && !!y && (x === y || x.includes(y) || y.includes(x)); };
 
-function checkDoc(doc, readFn) {
+function checkDoc(doc, readFn, seed) {
   const read = readFn ? readFn(doc.text) : Reader.read(doc.text);
-  const note = Writer.build({ items: read.items, entries: [], name: '', pronoun: 'they', length: 'standard', seed: 0 });
+  const note = Writer.build({ items: read.items, entries: [], name: '', pronoun: 'they', length: 'standard', seed: seed || 0 }); // seed = which Reword click
 
   const leaks = [];
   // Digits that belong to program names ("Following 2-Step Instructions", "Counting 1-10") are fine.

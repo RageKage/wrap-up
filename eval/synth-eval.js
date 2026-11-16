@@ -42,6 +42,7 @@ if (EXPLAIN) {
 const N = parseInt(arg('n', '60'), 10);
 const SEED0 = parseInt(arg('seed0', '1000'), 10);
 const SHOW = parseInt(arg('details', '4'), 10);
+const SEEDS = parseInt(arg('seeds', '1'), 10); // also check the note after this many Reword clicks (--seeds 12)
 const formats = arg('formats', '') ? arg('formats').split(',') : Synth.FORMATS;
 
 const { checkDoc } = require('./synth-check.js');
@@ -59,6 +60,8 @@ formats.forEach(fmt => {
     const doc = Synth.generate(seed, fmt, { wild: WILD });
     let e;
     try { e = evalDoc(doc); } catch (err) { console.log('CRASH ' + fmt + ' seed ' + seed + ': ' + err.message); process.exitCode = 1; continue; }
+    // every Reword click must be as safe as the first note
+    for (let sd = 1; sd < SEEDS; sd++) { const x = checkDoc(doc, () => e.read, sd); x.leaks.forEach(l => e.leaks.push('reword click ' + sd + ': ' + l)); }
     R.docs++; R.expected += e.expected; R.found += e.found; R.statusOK += e.statusOK; R.extras += e.extras.length;
     R.lineOK += e.lineOK; R.lines += e.lines;
     if (e.leaks.length) { R.leakDocs++; problems.leak.push({ fmt: fmt, seed: seed, e: e, doc: doc }); }

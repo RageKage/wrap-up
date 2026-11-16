@@ -8,12 +8,14 @@ const { checkDoc } = require('../eval/synth-check.js');
 
 const PER_FORMAT = 25;
 const PER_FORMAT_WILD = 12;
+const REWORD_CLICKS = 8; // every phrasing Reword can pick must be as safe as the first note
 
 function run(format, wild, n, seed0) {
   const T = { docs: 0, expected: 0, found: 0, statusOK: 0, leaks: [] };
   for (let i = 0; i < n; i++) {
     const doc = Synth.generate(seed0 + i, format, { wild: wild });
     const e = checkDoc(doc);
+    for (let sd = 1; sd < REWORD_CLICKS; sd++) { const x = checkDoc(doc, () => e.read, sd); if (x.leaks.length) e.leaks.push('reword click ' + sd + ': ' + x.leaks.join('; ')); }
     T.docs++; T.expected += e.expected; T.found += e.found; T.statusOK += e.statusOK;
     if (e.leaks.length) T.leaks.push(format + (wild ? ' (wild)' : '') + ' seed ' + (seed0 + i) + ': ' + e.leaks.join('; '));
   }
