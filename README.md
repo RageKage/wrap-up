@@ -32,7 +32,7 @@ npm run eval     # compare models and rules on the invented fixtures
 Every push to `main` runs `.github/workflows/deploy.yml`:
 
 1. `npm test` runs. If anything fails, nothing is published.
-2. A `_site` folder is built from `index.html`, `css/` and `js/` only. Tests, tools, docs and data are not part of the site (they return 404).
+2. A `_site` folder is built from `index.html`, `manifest.webmanifest`, `css/`, `js/` and `icons/` only. Tests, tools, docs and data are not part of the site (they return 404).
 3. `tools/stamp.js` adds a content hash to every script and stylesheet URL, so a phone that cached the old files fetches all the new ones
    together and never runs a new `app.js` with an old `reader.js`.
 4. The folder is deployed to GitHub Pages. The whole run takes about 20 seconds. Pages caches pages for up to 10 minutes.
@@ -60,27 +60,51 @@ Real session summaries, labels and any trained model derived from them stay on t
 | `js/sample.js` | Made-up summary for the "Use sample text" button. |
 | `test/` | Fixtures (invented, noisy summaries) and tests. |
 
+## Using it (rebuilt 2026-12-16 for iPad and iPhone Safari)
+
+- **Log in two taps.** Tap Bathroom, Meal or Highlight; the sheet opens set to now with the usual answers already picked, so Save is the
+  second tap. **Now, 5m ago, 15m ago, 30m ago** set the time in one tap, and tapping the time itself opens the iPad's own time wheel for
+  anything else. No stepping through minutes.
+- **Fix anything later.** Tap an entry in Today to change it or delete it. A delete can be undone for a few seconds.
+- **Highlights** are the good moments: tap what they enjoyed (Play-Doh, swings, tickles, pickups, puzzles and more, plus your own,
+  which are remembered on the device), something new, and anything else.
+- **iPad (800 px and wider, portrait or landscape):** the log is on the left and the note on the right writes itself as you log.
+  **iPhone and narrow Split View:** a tab bar at the bottom with Log, Programs and Note.
+- **Touch:** no double-tap zoom, no zoom when a field is tapped, sheets slide up and can be swiped down, and dark mode follows the device.
+  On iPad or iPhone, Share then Add to Home Screen gives it an icon and a full-screen window.
+
 ### What the parent note says
 
-- In: what you worked on, what went well, bathroom, meals, quick notes.
-- Out: behaviors, raw scores, prompting and technique notes, trial-by-trial narrative, programs not run, names and initials.
-- Program with data but 0%: kept, shown as **Practicing** ("we're building toward...").
-- Program with no data or not run: left out automatically.
+It reads like a text from the therapist, not a form:
+
+> Sam had a great session today! He did awesome with requesting and following directions, and he’s getting better at turn-taking.
+> We’re still practicing waiting.
+>
+> Sam really enjoyed playing with Play-Doh and the swings today. He gave a high five!
+>
+> He went potty at 10:15 and tried again at 1:30. He followed all the steps and washed his hands on his own each time.
+> For lunch around 12, he ate most of his pizza and all of his apple slices.
+
+- In, in this order: what went well (each program named once), what they enjoyed and anything new, bathroom times and meals in plain
+  sentences, then your own words exactly as typed.
+- Out: behaviors, raw scores, prompting and technique notes, programs not run, names and initials, and stock closing lines
+  ("Thank you for your support", "See you next time"). Bathroom reminders are not mentioned; help with hand washing is.
+- Program with data but 0%: kept, as **Practicing** ("We’re still practicing ..."). Program with no data or not run: left out.
 - Great is 80% and up, Progress is 50 to 79, Practicing is under 50. Every program can be changed with the buttons or left out.
 
 ### How Reword works
 
-There is no model behind it. `js/writer.js` holds about 140 pre-written phrasings in 25 lists: the opening line (a different list for
-"everything went well", "mostly practicing" and "no programs"), "we worked on", "did especially well", "made progress", "we're still building toward",
-the bathroom and meal lines, favorites, "something new today", and the closing. Each Reword click adds 1 to a counter, and every list steps to a
-different phrasing at its own pace (a step size that shares no factor with the list's length), so each click changes every part, every
-phrasing comes round, and the same combination takes hundreds of clicks to come back. The first phrasing in every list is the original wording,
-so counter 0 never changes. Rules that keep it safe and smooth: only past-tense verbs follow he, she or they, two sentences in a row never start
-with "Today", and food bites ("a few bites of the peas") are not mistaken for biting.
+There is no model behind it. `js/writer.js` holds about 80 phrasings, written to sound like a person: openers (with and without a name),
+"did awesome with", "getting better at", "still practicing", "really enjoyed", the bathroom and meal sentences. Each Reword click adds 1 to a
+counter and every list steps to a different phrasing at its own pace. The list sizes share no factor (openers 7, great 6, progress 5,
+practicing 4, enjoyed 9), so a full session's note takes over a thousand clicks to repeat. Counter 0 is the first phrasing everywhere.
+Rules that keep it smooth: the same praise word is never used twice in a row, the opener and "something new" are the only places with "!",
+several bathroom trips share one sentence, and food bites ("a few bites of his peas") are not mistaken for biting.
 
-`test/reword.test.js` builds the note for 300 clicks in seven kinds of session, three pronouns, with and without a name, short and standard, and fails
-if any click repeats the last note, contains a behavior word, jargon or a number, has a lowercase sentence start or a pronoun mismatch. The stress
-test (`npm run stress -- --seeds 12`) also checks every generated summary's note at 12 clicks.
+`test/reword.test.js` builds the note for 300 clicks in seven kinds of session, three pronouns, with and without a name, short and full, and fails
+if any click repeats the last note, contains a behavior word, jargon or a number, has a lowercase sentence start or a pronoun mismatch.
+`test/writer.test.js` fails if any note contains a closing line. The stress test (`npm run stress -- --seeds 12`) also checks every generated
+summary's note at 12 clicks.
 
 ### Reader kept-out reasons
 
@@ -238,7 +262,8 @@ real test is more real summaries (see "Training from your own summaries").
   instead of "no data", the reader can't tell it from a real 0% and would write "still building toward ...". The hand-made answer key (`eval/gold.json`) was written by the developer.
 - Checked by hand in the Claude app's built-in browser at desktop width and a 375px phone width, plus automated tests
   (`npm test`, including a seeded corpus of generated summaries). Not tested on a real iPad or iPhone.
-- Not built yet: offline support (service worker), Add to Home Screen icon, dark mode.
+- Not built yet: offline support (service worker). The Home Screen icon and dark mode were added in the rebuild.
+- Checked in a desktop browser emulating iPhone (320 to 390 wide), iPad portrait (820) and landscape (1180), light and dark. Not yet on a real iPad: the time wheel, the keyboard and swipe-to-close are Safari's own and need a real device to confirm.
 
 ## Training from your own summaries
 

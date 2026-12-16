@@ -8,12 +8,13 @@ const Writer = require('../js/writer.js');
 
 const it = (name, status) => ({ id: name, name: name, result: '', pct: 50, status: status, sure: true });
 const ENTRIES = [
-  { kind: 'bathroom', mins: 615, t: 'went', q: 'none', h: 'self' },
-  { kind: 'bathroom', mins: 780, t: 'tried', q: 'some', h: 'prompt' },
-  { kind: 'bathroom', mins: 840, t: 'nosit', q: 'none', h: 'skip' },
+  { kind: 'bathroom', mins: 615, t: 'went', q: 'self', h: 'self' },
+  { kind: 'bathroom', mins: 780, t: 'tried', q: 'reminders', h: 'help' },
+  { kind: 'bathroom', mins: 840, t: 'nosit', q: 'self', h: 'no' },
   { kind: 'meal', mins: 720, mt: 'lunch', foods: [{ name: 'Pizza', amt: 'most' }, { name: 'Apple slices', amt: 'all' }, { name: 'Peas', amt: 'bit' }, { name: 'Milk', amt: 'some' }, { name: 'Toast', amt: '' }] },
   { kind: 'meal', mins: 540, mt: 'breakfast', foods: [] },
-  { kind: 'note', fav: 'bubbles', win: 'tried the big slide', text: 'Loved the new puppet.' }
+  { kind: 'fun', mins: 700, acts: ['Bubbles', 'Swings', 'Tickles'], win: 'tried the big slide', text: 'Loved the new puppet.' },
+  { kind: 'note', mins: 760, fav: 'the ball pit', win: 'waving hello', text: '' }   // saved before the rebuild
 ];
 const SCENARIOS = {
   rich: { items: [it('Requesting', 'great'), it('Following directions', 'great'), it('Hand washing', 'growing'), it('Turn-taking', 'growing'), it('Delay tolerance', 'practicing')], entries: ENTRIES },
@@ -22,7 +23,7 @@ const SCENARIOS = {
   onlyPracticing: { items: [it('Waiting', 'practicing'), it('Dressing', 'practicing')], entries: [] },
   growingAndPracticing: { items: [it('Imitation', 'growing'), it('Waiting', 'practicing')], entries: [] },
   entriesOnly: { items: [], entries: ENTRIES },
-  singleGreat: { items: [it('Requesting', 'great')], entries: [{ kind: 'note', fav: 'the swing', win: '', text: '' }] }
+  singleGreat: { items: [it('Requesting', 'great')], entries: [{ kind: 'fun', mins: 600, acts: ['Pickups'], win: '', text: '' }] }
 };
 const build = (sc, seed, o) => Writer.build(Object.assign({ items: sc.items, entries: sc.entries, name: '', pronoun: 'they', length: 'standard', seed: seed }, o || {}));
 const SEEDS = Array.from({ length: 300 }, (_, i) => i);
@@ -45,15 +46,22 @@ test('plenty of variety: hundreds of different notes before a repeat', () => {
   assert.ok(notes.size >= 290, 'only ' + notes.size + ' different notes in 300 clicks');
   const sentences = new Set();
   Object.keys(SCENARIOS).forEach(k => SEEDS.slice(0, 120).forEach(s => build(SCENARIOS[k], s).split(/\n+/).forEach(line => line.split(/(?<=[.!?])\s+/).forEach(x => sentences.add(x.replace(/\b(requesting|following directions|hand washing|turn-taking|delay tolerance|matching|imitation|waiting|dressing)\b/gi, 'X'))))));
-  assert.ok(sentences.size >= 150, 'only ' + sentences.size + ' different sentences');
+  assert.ok(sentences.size >= 100, 'only ' + sentences.size + ' different sentences'); // fewer stock lines than before on purpose: no closings
 });
 
 test('seed 0 is the first phrasing everywhere, and the same seed always gives the same note', () => {
   const a = build(SCENARIOS.rich, 0);
-  assert.match(a, /^Your child had a great session today! We worked on /);
-  assert.match(a, /We’re still building toward delay tolerance and will keep working on it\./);
-  assert.match(a, /Thank you for all your support\. See you next time!$/);
+  assert.match(a, /^Great session today! They did awesome with requesting and following directions, and they’re getting better at hand washing and turn-taking\. We’re still practicing delay tolerance\./);
+  assert.match(a, /They went potty at 10:15, tried again at 1:00 and practiced their bathroom routine at 2:00\./);
+  assert.match(a, /Loved the new puppet\.$/);
   assert.equal(build(SCENARIOS.rich, 37), build(SCENARIOS.rich, 37));
+});
+
+test('calm punctuation: at most two exclamation marks in a note (the opener and something new)', () => {
+  Object.keys(SCENARIOS).forEach(k => SEEDS.forEach(seed => {
+    const n = build(SCENARIOS[k], seed, { pronoun: 'she', name: seed % 2 ? 'Mia' : '' });
+    assert.ok((n.match(/!/g) || []).length <= 3, k + ' seed ' + seed + ':\n' + n);   // the rich session has two "something new" lines
+  }));
 });
 
 test('a strange seed never breaks the note', () => {

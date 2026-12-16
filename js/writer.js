@@ -4,8 +4,8 @@
  * Pure functions, no DOM, runs in node too.
  *
  * Parent-note rules (also in README):
- *   in:  what we worked on, what went well, bathroom, meals, quick notes
- *   out: behaviors, raw scores, programs not run, names or initials
+ *   in:  what went well, what they enjoyed, bathroom times, meals, your own words. Written the way a person writes a text.
+ *   out: behaviors, raw scores, programs not run, names or initials, and no stock closing lines
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory(require('./reader.js'));
@@ -83,18 +83,24 @@
     return n.split(' ').map(w => (w.length > 1 && w === w.toUpperCase() && /[A-Z]/.test(w)) ? w : w.toLowerCase()).join(' ');
   }
 
+  // ---------- quick-log entries ----------
+  // Highlights ("fun") hold the activities they enjoyed, something new, and free text. Older sessions stored a "note" with one favorite.
+  const funActs = (e) => (e.acts && e.acts.length ? e.acts : (e.fav ? [e.fav] : []));
+  const isFun = (e) => e.kind === 'fun' || e.kind === 'note';
+
   function noteText(e) {
-    return [e.fav, e.win, e.text].filter(Boolean).join(' ');
+    return funActs(e).concat([e.win, e.text]).filter(Boolean).join(' ');
   }
 
-  // Quick notes that mention behaviors are held back unless the user put them back.
+  // Highlights that mention a behavior are held back unless the user put them back.
   function withheld(entries) {
-    return entries.filter(e => e.kind === 'note' && !e.force && Reader.isBehavior(noteText(e)));
+    return entries.filter(e => isFun(e) && !e.force && Reader.isBehavior(noteText(e)));
   }
 
-  // "Reword" adds 1 to the seed. Each part of the note has its own list of phrasings, and each part steps through its list at its own
-  // pace (a stride that shares no factor with the list's length), so every click changes every part, every phrasing comes round, and the
-  // same combination takes a long time to come back. Seed 0 is the first phrasing everywhere. No AI and no network: just written options.
+  // ---------- phrasing ----------
+  // "Reword" adds 1 to the seed. Each part of the note has its own short list of phrasings and steps through it at its own pace
+  // (a stride that shares no factor with the list's length), so every click changes the note and combinations take a long time to repeat.
+  // Seed 0 is the first phrasing everywhere. No AI and no network.
   const STRIDES = [1, 2, 3, 5, 7, 11, 13, 17];
   function gcd(a, b) { return b ? gcd(b, a % b) : a; }
   function strideFor(key, len) {
@@ -108,17 +114,55 @@
     return 1;
   }
   const up = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  const low = (t) => t.charAt(0).toLowerCase() + t.slice(1);
+
+  const PRON = {
+    he: { S: 'He', s: 'he', o: 'him', p: 'his', P: 'His', be: 'he’s' },
+    she: { S: 'She', s: 'she', o: 'her', p: 'her', P: 'Her', be: 'she’s' },
+    they: { S: 'They', s: 'they', o: 'them', p: 'their', P: 'Their', be: 'they’re' }
+  };
+
+  // Things kids enjoy, as the Highlight sheet shows them and as the note says them.
+  const ACTIVITIES = [
+    ['Play-Doh', 'playing with Play-Doh'], ['Swings', 'the swings'], ['Tickles', 'tickles'], ['Pickups', 'pickups'],
+    ['Puzzles', 'doing puzzles'], ['Bubbles', 'bubbles'], ['Trampoline', 'the trampoline'], ['Blocks', 'building with blocks'],
+    ['Books', 'reading books'], ['Music', 'music and singing'], ['Cars', 'playing with cars'], ['Coloring', 'coloring'],
+    ['Chase', 'playing chase'], ['Slime', 'playing with slime'], ['Sensory bin', 'the sensory bin'], ['Outside', 'playing outside'],
+    ['Ball', 'playing ball'], ['Slide', 'the slide'], ['Dancing', 'dancing'], ['Pretend play', 'pretend play'],
+    ['Legos', 'building with Legos'], ['Painting', 'painting']
+  ];
+  // A typed activity keeps its capitals ("Elsa doll") unless it starts with an everyday word ("New toy car" -> "new toy car").
+  const COMMON_START = /^(the|a|an|new|big|little|his|her|their|playing|building|doing|reading|coloring|drawing|painting|jumping|swinging|dancing|singing|water|sand|toy|toys|ball|balls|blocks|cars|trains|dolls|music|game|games|outside|bubbles|puzzles|books|stickers|tag|hide|stuffed|magnet|magnets|play)\b/i;
+  function actPhrase(a) {
+    const t = String(a || '').trim();
+    const hit = ACTIVITIES.find(x => x[0].toLowerCase() === t.toLowerCase());
+    if (hit) return hit[1];
+    const s = COMMON_START.test(t) ? low(t) : t;
+    // "new dinosaur toy" -> "the new dinosaur toy"
+    return /^(new|big|little|favorite|other|toy)\b/i.test(s) ? 'the ' + s : s;
+  }
+  // "Something new" written as an action ("gave a high five") becomes "He gave a high five!".
+  const VERB_START = /^(gave|did|said|told|tried|used|made|ate|drank|went|took|played|built|drew|wrote|sang|rode|climbed|jumped|found|got|put|asked|shared|waited|followed|answered|named|pointed|counted|read|walked|sat|stayed|helped|cleaned|washed|zipped|poured|cut|traced|matched|sorted|labeled|requested|imitated|completed|finished|learned|tolerated|accepted|initiated|joined|greeted|hugged|smiled|laughed|danced|showed|brought|picked|blew|kicked|caught)\b|^[a-z]+ed\b/i;
+
+  // Note times read like a text message: "10:15", "around 12".
+  function clock(m) {
+    m = ((m % 1440) + 1440) % 1440;
+    const h = Math.floor(m / 60) % 12 || 12;
+    const mm = m % 60;
+    return h + ':' + (mm < 10 ? '0' : '') + mm;
+  }
+  function around(m) {
+    m = ((m % 1440) + 1440) % 1440;
+    return 'around ' + (m % 60 === 0 ? String(Math.floor(m / 60) % 12 || 12) : clock(m));
+  }
 
   function build(s) {
-    const seed = Math.max(0, Math.floor(s.seed || 0));
+    const seed = Math.max(0, Math.floor(Number(s.seed) || 0));
     const pick = (key, arr) => arr[(seed * strideFor(key, arr.length)) % arr.length];
+    const pr = PRON[s.pronoun] || PRON.they;
     const nm = (s.name || '').trim();
-    const N = nm || 'Your child';
-    const n = nm || 'your child';
-    const subj = { he: 'he', she: 'she', they: 'they' }[s.pronoun] || 'they';
-    const Subj = subj.charAt(0).toUpperCase() + subj.slice(1);
+    const Who = nm || pr.S;
     const short = s.length === 'short';
-    const cap = short ? 3 : 5;
 
     const inc = (s.items || []).filter(p => p.status !== 'skip');
     const names = (status) => {
@@ -133,221 +177,200 @@
     const G = names('great');
     const R = names('growing');
     const P = names('practicing');
-    const all = G.concat(R, P);
+    const progs = G.length + R.length + P.length;
 
-    const entries = s.entries || [];
-    const bath = entries.filter(e => e.kind === 'bathroom').sort((a, b) => a.mins - b.mins);
-    const meals = entries.filter(e => e.kind === 'meal').sort((a, b) => a.mins - b.mins);
-    const notes = entries.filter(e => e.kind === 'note' && (e.force || !Reader.isBehavior(noteText(e))));
+    const entries = (s.entries || []).slice().sort((a, b) => a.mins - b.mins);
+    const bath = entries.filter(e => e.kind === 'bathroom');
+    const meals = entries.filter(e => e.kind === 'meal');
+    const fun = entries.filter(e => isFun(e) && (e.force || !Reader.isBehavior(noteText(e))));
 
-    if (!all.length && !bath.length && !meals.length && !notes.length) return '';
+    if (!progs && !bath.length && !meals.length && !fun.length) return '';
 
-    // ----- opening line -----
+    const acts = [];
+    fun.forEach(e => funActs(e).forEach(a => {
+      const t = String(a || '').trim();
+      if (t && !acts.some(x => x.toLowerCase() === t.toLowerCase())) acts.push(t);
+    }));
+    const wins = fun.map(e => String(e.win || '').trim().replace(/[.!]+$/, '')).filter(Boolean);
+    const texts = fun.map(e => String(e.text || '').trim()).filter(Boolean);
+
+    // ----- 1. how it went: what went well first, never a list of everything twice -----
+    // Openers: with a name, the name leads; without one, most openers need no subject at all ("Great session today!").
+    const p1 = [];
     let opener;
-    if (!all.length) {
-      opener = pick('open-none', [
-        'Here’s a quick update from today’s session with ' + n + '.',
-        'Just a quick update from today’s session with ' + n + '.',
-        'A quick look at how today went with ' + n + '.',
-        'Here’s how today’s session with ' + n + ' went.',
-        'A short update from today’s session with ' + n + '.',
-        'Sharing a quick update from today with ' + n + '.'
+    if (G.length) {
+      opener = pick('open-great', nm ? [
+        nm + ' had a great session today!', nm + ' had a really good day today!', nm + ' did awesome today!',
+        'Great session with ' + nm + ' today!', nm + ' had such a good session today!', 'What a great day with ' + nm + '!',
+        nm + ' had a fun, busy session today!'
+      ] : [
+        'Great session today!', 'Such a good day today!', pr.S + ' had a great session today!', 'Really good session today!',
+        pr.S + ' did awesome today!', 'What a great day!', pr.S + ' had a fun, busy session today!'
       ]);
-    } else if (G.length) {
-      opener = pick('open-great', [
-        N + ' had a great session today!',
-        'We had a fun, productive session with ' + n + ' today!',
-        'Today’s session with ' + n + ' went really well!',
-        N + ' had a wonderful session today!',
-        'What a great session we had with ' + n + ' today!',
-        'We had such a good session with ' + n + ' today!',
-        'Today’s session with ' + n + ' was a great one!',
-        N + ' did a wonderful job today!',
-        'We had a really positive session with ' + n + ' today!',
-        'It was a really strong session with ' + n + ' today!',
-        N + ' had a terrific session today!',
-        'Today was a good day with ' + n + '!',
-        'We had a great time working with ' + n + ' today!'
+    } else if (progs) {
+      opener = pick('open-ok', nm ? [
+        nm + ' worked hard today!', nm + ' had a good session today.', nm + ' put in a lot of effort today!',
+        'Good session with ' + nm + ' today.', nm + ' kept at it today!'
+      ] : [
+        'Good session today.', pr.S + ' worked hard today!', 'Solid session today.', pr.S + ' put in a lot of effort today!', 'Good work today!'
+      ]);
+    } else if (acts.length || wins.length) {
+      opener = pick('open-fun', nm ? [
+        nm + ' had a fun day today!', 'Fun session with ' + nm + ' today!', nm + ' had a good day today!', 'Good day with ' + nm + ' today!'
+      ] : [
+        'Fun session today!', 'Good day today!', pr.S + ' had a fun day today!', pr.S + ' had a good day today!'
       ]);
     } else {
-      opener = pick('open-ok', [
-        N + ' worked hard today!',
-        'We had a productive session with ' + n + ' today.',
-        N + ' put in great effort today!',
-        'We had a solid session with ' + n + ' today.',
-        N + ' kept working hard today!',
-        'We spent today’s session building skills with ' + n + '.',
-        'It was a busy, productive session with ' + n + ' today.',
-        'Today’s session with ' + n + ' was full of good practice.',
-        'We had a steady session with ' + n + ' today.'
-      ]);
+      opener = pick('open-none', ['Here’s how today went.', 'Quick update from today.', 'A quick update from today.']);
     }
-    // do not start two sentences in a row with "Today"
-    const noTodayTwice = (arr) => (/^Today/.test(opener) ? arr.filter(x => !/^Today/.test(x)) : arr);
+    p1.push(opener);
+    // never say the same praise word twice in a row ("did awesome today! He did awesome with...")
+    const fresh = (arr) => { const f = arr.filter(x => !['awesome', 'great', 'amazing'].some(w => opener.toLowerCase().includes(w) && x.toLowerCase().includes(w))); return f.length ? f : arr; };
 
-    // ----- what we worked on, what went well, progress, still building -----
-    const workedOn = (L) => pick('worked', noTodayTwice([
-      'We worked on ' + L + '.',
-      'Today we focused on ' + L + '.',
-      'We spent time on ' + L + ' today.',
-      'Our focus today was ' + L + '.',
-      'We practiced ' + L + ' today.',
-      'Today’s work centered on ' + L + '.',
-      'Today we worked on ' + L + '.',
-      'We spent today’s session on ' + L + '.'
+    // every program the therapist kept is named in a standard note; a short note names the first few
+    const Lg = join(G.slice(0, short ? 3 : 6));
+    const Lr = join(R.slice(0, short ? 2 : 5));
+    const Lp = join(P.slice(0, short ? 2 : 5));
+    // List sizes are chosen to share no factor (opener 7, great 6, progress 5, practicing 4, enjoyed 9), so the whole note
+    // takes over a thousand Reword clicks to come round again. Keep that in mind when adding a phrasing.
+    const greatC = () => pick('great', fresh([
+      pr.S + ' did awesome with ' + Lg,
+      pr.S + ' did really well with ' + Lg,
+      pr.S + ' did great with ' + Lg,
+      pr.S + ' did an amazing job with ' + Lg,
+      pr.S + ' did a great job with ' + Lg,
+      pr.S + ' really shined with ' + Lg
     ]));
-    const buildingOnly = (L) => pick('only', noTodayTwice([
-      'We worked on ' + L + ' and will keep building these skills together.',
-      'Today we focused on ' + L + ', and we’ll keep building these skills together.',
-      'We spent time on ' + L + ' today and will keep building on these skills together.',
-      'We practiced ' + L + ' today and will keep building these skills together.',
-      'Our focus today was ' + L + ', and we’ll keep working on these together.',
-      'We worked on ' + L + ' today. These skills are still growing, and we’ll keep practicing together.',
-      'Today we spent time on ' + L + ', and we’ll keep at it together.'
-    ]));
-    const wellWith = (L) => pick('well', [
-      Subj + ' did especially well with ' + L + '.',
-      Subj + ' did a great job with ' + L + '.',
-      up(L) + ' went especially well for ' + n + '.',
-      'Our strongest work today was on ' + L + '.',
-      Subj + ' did really well with ' + L + '.',
-      'We saw some really strong work with ' + L + '.',
-      Subj + ' handled ' + L + ' really well.',
-      Subj + ' showed great skill with ' + L + '.',
-      Subj + ' stood out with ' + L + '.',
-      up(L) + ' really clicked today.',
-      Subj + ' really shone with ' + L + '.',
-      'We were really happy with how ' + L + ' went.'
+    const growC = () => pick('grow', [
+      pr.be + ' getting better at ' + Lr,
+      pr.be + ' making good progress with ' + Lr,
+      pr.be + ' improving with ' + Lr,
+      pr.s + ' made good progress with ' + Lr,
+      pr.s + ' showed real progress with ' + Lr
     ]);
-    const progressWith = (L) => {
-      const who = G.length ? pick('and', ['And ' + subj, 'Also, ' + subj, 'On top of that, ' + subj, 'Along the way, ' + subj]) : Subj;
-      return who + ' ' + pick('progress', [
-        'made nice progress with ' + L + '.',
-        'made steady progress with ' + L + '.',
-        'took good steps forward with ' + L + '.',
-        'showed real growth with ' + L + '.',
-        'made good progress on ' + L + '.',
-        'put in good work on ' + L + '.',
-        'kept building on ' + L + '.',
-        'got stronger at ' + L + '.',
-        'moved forward with ' + L + '.'
-      ]);
-    };
-    const buildingToward = (L) => pick('toward', [
-      'We’re still building toward ' + L + ' and will keep working on it.',
-      'We’re building toward ' + L + ' and will keep practicing.',
-      'We’re still working toward ' + L + ' and will keep at it.',
-      'We’ll keep practicing ' + L + ', since those skills are still growing.',
-      'We’re continuing to build toward ' + L + ' and will keep practicing together.',
-      'There’s more practice ahead with ' + L + ', and we’ll keep at it.',
-      up(L) + ' will stay a focus as we keep building these skills.',
-      'We’ll keep building toward ' + L + ' over the coming sessions.',
-      'Next up, we’ll keep practicing ' + L + ' together.'
-    ]);
+    if (G.length && R.length && !short) {
+      p1.push(pick('gr', [greatC() + ', and ' + growC() + '.', greatC() + '. ' + up(growC()) + '.']));
+    } else if (G.length) {
+      p1.push(greatC() + '.');
+    } else if (R.length) {
+      p1.push(up(growC()) + '.');
+    } else if (P.length) {
+      p1.push(pick('allprac', [
+        'We worked on ' + Lp + ' and will keep practicing.',
+        'We practiced ' + Lp + ' today.',
+        'We spent time on ' + Lp + ' today.',
+        'Today we worked on ' + Lp + '.'
+      ]));
+    }
+    if (!short && P.length && (G.length || R.length)) {
+      p1.push(pick('prac', [
+        'We’re still practicing ' + Lp + '.',
+        'We’re still working on ' + Lp + '.',
+        'We’ll keep working on ' + Lp + '.',
+        'We’ll keep practicing ' + Lp + ' together.'
+      ]));
+    }
+    // a heading with nothing after it is not a note
+    const paras = [];
+    if (progs) paras.push(p1.join(' '));
 
-    const parts = [opener];
-    if (all.length) {
-      if (short) {
-        if (G.length) parts.push(wellWith(join(G.slice(0, cap))));
-        else parts.push(workedOn(join(all.slice(0, cap))));
+    // ----- 2. what they enjoyed, and anything new -----
+    const p2 = [];
+    if (acts.length) {
+      const list = acts.slice(0, short ? 2 : 4);
+      const A = join(list.map(actPhrase));
+      p2.push(pick('fun', [
+        (nm || pr.S) + ' really enjoyed ' + A + ' today.',
+        pr.S + ' loved ' + A + ' today.',
+        pr.S + ' really liked ' + A + ' today.',
+        list.length === 1 ? pr.P + ' favorite thing today was ' + A + '.' : 'Some of ' + pr.p + ' favorite things today were ' + A + '.',
+        pr.S + ' got really into ' + A + ' today.',
+        up(A) + ' made ' + pr.o + ' smile today.',
+        pr.S + ' couldn’t get enough of ' + A + ' today.',
+        up(A) + ' kept ' + pr.o + ' happy today.',
+        pr.S + ' really took to ' + A + ' today.'
+      ]));
+    }
+    wins.slice(0, short ? 1 : 3).forEach((w, i) => {
+      if (VERB_START.test(w)) p2.push((i === 0 && !acts.length && nm ? nm : pr.S) + ' ' + low(w) + '!');
+      else p2.push(pick('new' + i, ['Something new today: ', 'New today: ']) + w + '!');
+    });
+    // with no programs, the opener leads into whatever comes next instead of standing alone
+    let lead = '';
+    if (!progs && p2.length) paras.push(p1.concat(p2).join(' '));
+    else if (p2.length) paras.push(p2.join(' '));
+    else if (!progs) lead = p1.join(' ');
+
+    // ----- 3. the day: bathroom times and meals, in plain sentences -----
+    const p3 = [];
+    if (bath.length) {
+      const times = (list) => join(list.map(e => clock(e.mins)));
+      const toilet = bath.some(e => e.t);
+      const trips = [];
+      if (toilet) {
+        const went = bath.filter(e => e.t === 'went');
+        const tried = bath.filter(e => e.t === 'tried');
+        const nosit = bath.filter(e => e.t === 'nosit');
+        const other = bath.filter(e => !e.t);
+        if (went.length) trips.push(pick('went', ['went potty at ', 'used the potty at ', 'went on the potty at ']) + times(went));
+        if (tried.length) trips.push((went.length ? 'tried again at ' : pick('tried', ['tried the potty at ', 'sat on the potty at '])) + times(tried));
+        if (nosit.length) trips.push('practiced ' + pr.p + ' bathroom routine at ' + times(nosit));
+        if (other.length) trips.push('used the bathroom at ' + times(other));
       } else {
-        if (!G.length && !R.length) {
-          // everything is still being practiced: say it once instead of listing the same programs twice
-          parts.push(buildingOnly(join(P.slice(0, 6))));
-        } else {
-          parts.push(workedOn(join(all.slice(0, 6))));
-        }
-        if (G.length) parts.push(wellWith(join(G.slice(0, cap))));
-        if (R.length) parts.push(progressWith(join(R.slice(0, cap))));
-        if (P.length && (G.length || R.length)) parts.push(buildingToward(join(P.slice(0, cap))));
+        trips.push(pick('bath', ['used the bathroom at ', 'went to the bathroom at ', bath.length > 1 ? 'took bathroom breaks at ' : 'took a bathroom break at ']) + times(bath));
+      }
+      // what they did on their own (positive only: reminders are not news for a parent)
+      const steps = bath.filter(e => e.q);
+      const stepsSelf = steps.length > 0 && steps.every(e => e.q === 'self' || e.q === 'smooth');
+      const hands = bath.filter(e => e.h && e.h !== 'no' && e.h !== 'skip');
+      const handsSelf = hands.length > 0 && hands.every(e => e.h === 'self');
+      const handsHelp = hands.some(e => e.h === 'help' || e.h === 'prompt');
+      let did = '';
+      if (!short) {
+        // one trip already has an "and" ("used the bathroom at 10:15 and ..."), so that sentence gets the version without one
+        const both = ['did every step on ' + pr.p + ' own, including washing ' + pr.p + ' hands', 'followed all the steps and washed ' + pr.p + ' hands on ' + pr.p + ' own'];
+        if (stepsSelf && handsSelf) did = bath.length === 1 ? both[0] : pick('did-both', both);
+        else if (handsSelf) did = 'washed ' + pr.p + ' hands on ' + pr.p + ' own';
+        else if (handsHelp) did = 'washed ' + pr.p + ' hands with a little help';
+        else if (stepsSelf) did = 'did every step on ' + pr.p + ' own';
+      }
+      if (bath.length === 1) {
+        p3.push(pr.S + ' ' + trips[0] + (did ? ' and ' + did : '') + '.');
+      } else {
+        p3.push(pr.S + ' ' + join(trips) + '.');
+        if (did) p3.push(pr.S + ' ' + did + ' each time.');
       }
     }
-
-    const lines = [];
-
-    // ----- bathroom -----
-    bath.forEach((e, bi) => {
-      const k = (x) => 'bath-' + x + bi;
-      const c = [];
-      if (e.t === 'went') c.push(pick(k('went'), ['sat on the toilet and went', 'used the toilet', 'went on the toilet']));
-      else if (e.t === 'tried') c.push(pick(k('tried'), ['sat on the toilet', 'tried sitting on the toilet', 'sat on the toilet to try']));
-      else if (e.t === 'nosit') c.push(pick(k('nosit'), ['practiced the toilet routine', 'worked on the toilet routine']));
-      c.push(e.q === 'some' || e.q === 'lots'
-        ? pick(k('rem'), ['followed the steps with a few reminders', 'needed a few reminders for the steps', 'followed the steps with some reminders'])
-        : pick(k('steps'), ['followed all the steps', 'followed every step', 'completed all the steps']));
-      let tail = '';
-      if (e.h === 'self') c.push(pick(k('self'), ['washed hands independently', 'washed up independently', 'handled the handwashing independently']));
-      else if (e.h === 'prompt') c.push(pick(k('prompt'), ['washed hands with a reminder', 'washed hands with a little reminder', 'washed hands after a reminder']));
-      else if (e.h === 'no' || e.h === 'skip') tail = ' ' + pick(k('tail'), ['We’ll keep practicing handwashing.', 'We’ll keep working on handwashing.', 'Handwashing is something we’ll keep practicing.']);
-      const T = fmtTime(e.mins);
-      const lead = pick(k('lead'), ['Bathroom (' + T + '): ', 'Bathroom break (' + T + '): ', 'Bathroom trip (' + T + '): ']);
-      lines.push(lead + join(c) + '.' + tail);
-    });
-
-    // ----- meals -----
-    const mealName = { breakfast: 'Breakfast', lunch: 'Lunch', snack: 'Snack' };
-    const amt = (f, k) => {
-      const x = f.name.toLowerCase();
-      if (f.amt === 'all') return pick(k, ['finished the ' + x, 'ate all of the ' + x, 'finished all of the ' + x]);
-      if (f.amt === 'most') return pick(k, ['ate most of the ' + x, 'had most of the ' + x, 'finished most of the ' + x]);
-      if (f.amt === 'some') return pick(k, ['had some of the ' + x, 'ate some of the ' + x]);
-      if (f.amt === 'bit') return pick(k, ['tried a few bites of the ' + x, 'had a few bites of the ' + x, 'tasted a few bites of the ' + x]);
-      return pick(k, ['had ' + x, 'ate ' + x]);
-    };
     meals.forEach((e, mi) => {
-      const label = mealName[e.mt] || 'Meal';
-      const T = fmtTime(e.mins);
-      const what = e.foods.length ? join(e.foods.map((f, fi) => amt(f, 'food-' + mi + '-' + fi))) : 'had ' + label.toLowerCase();
-      const lead = pick('meal-lead' + mi, [label + ' (' + T + '): ', label + ' at ' + T + ': ', label + ' time (' + T + '): ']);
-      lines.push(lead + what + '.');
-    });
-
-    // ----- quick notes: only the latest favorite (the top one), every "something new", then free text -----
-    const favs = notes.map(e => (e.fav || '').trim()).filter(Boolean);
-    if (favs.length) {
-      const f = favs[favs.length - 1];
-      lines.push(pick('fav', [
-        Subj + ' had so much fun with ' + f + '.',
-        Subj + ' especially loved ' + f + ' today.',
-        Subj + ' had a blast with ' + f + '.',
-        Subj + ' really enjoyed ' + f + '.',
-        Subj + ' lit up with ' + f + '.',
-        Subj + ' couldn’t get enough of ' + f + '.',
-        Subj + ' had a great time with ' + f + '.',
-        'A favorite today was ' + f + '.',
-        Subj + ' loved ' + f + ' today.',
-        up(f) + ' made today extra fun.'
+      const meal = { breakfast: 'breakfast', lunch: 'lunch', snack: 'snack' }[e.mt] || 'a meal';
+      const t = around(e.mins);
+      const foods = e.foods || [];
+      const food = (f, fi) => {
+        const x = String(f.name || '').trim().toLowerCase();
+        const k = 'food-' + mi + '-' + fi;
+        if (f.amt === 'all') return pick(k, ['ate all of ' + pr.p + ' ' + x, 'finished ' + pr.p + ' ' + x]);
+        if (f.amt === 'most') return 'ate most of ' + pr.p + ' ' + x;
+        if (f.amt === 'some') return 'ate some of ' + pr.p + ' ' + x;
+        if (f.amt === 'bit') return 'tried a few bites of ' + pr.p + ' ' + x;
+        return 'had ' + x;
+      };
+      const said = foods.filter(f => String(f.name || '').trim()).map(food);
+      // "ate most of his pizza and all of his apple slices": the second "ate" is dropped
+      const fc = join(said.map((c, i) => (i > 0 && /^ate /.test(c) && /^ate /.test(said[i - 1]) ? c.slice(4) : c)));
+      if (!fc) { p3.push(pr.S + ' had ' + meal + ' ' + t + '.'); return; }
+      p3.push(pick('meal' + mi, [
+        'For ' + meal + ' ' + t + ', ' + pr.s + ' ' + fc + '.',
+        'At ' + meal + ' ' + t + ', ' + pr.s + ' ' + fc + '.',
+        pr.S + ' ' + fc + ' at ' + meal + ' ' + t + '.'
       ]));
-    }
-    const wins = [];
-    notes.forEach(e => { const w = (e.win || '').trim(); if (w) wins.push(w); });
-    if (wins.length) {
-      lines.push(pick('win', ['Something new today: ', 'A new thing today: ', 'New today: ', 'Also new today: ', 'One new thing today: ']) + join(wins) + '.');
-    }
-    notes.forEach(e => {
-      const t = (e.text || '').trim();
-      if (t) lines.push(/[.!?]$/.test(t) ? t : t + '.');
     });
+    if (lead) paras.push([lead].concat(p3).join(' '));
+    else if (p3.length) paras.push(p3.join(' '));
 
-    const blocks = [parts.join(' ')];
-    if (lines.length) blocks.push(lines.join('\n'));
-    if (!short) {
-      blocks.push(pick('close', [
-        'Thank you for all your support. See you next time!',
-        'Looking forward to our next session!',
-        'It was a joy working with ' + n + ' today!',
-        'Thanks so much for your support. See you next time!',
-        'We’re looking forward to seeing ' + n + ' at the next session!',
-        'Thank you for partnering with us. See you soon!',
-        'It’s a pleasure working with ' + n + '. See you next time!',
-        'Thanks again for everything you do. Can’t wait for next time!',
-        'Have a great rest of your day!',
-        'Thank you for being such a big part of ' + n + '’s progress. See you next time!',
-        'Thank you, as always, for your support!',
-        'See you next time, and thank you for all you do!'
-      ]));
-    }
-    return blocks.join('\n\n');
+    // ----- 4. your own words, as you wrote them -----
+    texts.forEach(t => paras.push(/[.!?)]$/.test(t) ? t : t + '.'));
+
+    return paras.filter(Boolean).join('\n\n');
   }
 
   function fmtTime(m) {
@@ -359,5 +382,5 @@
     return h + ':' + (mm < 10 ? '0' : '') + mm + ' ' + ap;
   }
 
-  return { build: build, withheld: withheld, friendly: friendly, fmtTime: fmtTime, join: join };
+  return { build: build, withheld: withheld, friendly: friendly, fmtTime: fmtTime, join: join, clock: clock, actPhrase: actPhrase, ACTIVITIES: ACTIVITIES, noteText: noteText, funActs: funActs };
 });
