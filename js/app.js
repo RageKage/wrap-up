@@ -1,4 +1,4 @@
-/* Wrap-Up: the app. Everything runs and stays on this device. */
+/* Recap: the app. Everything runs and stays on this device. */
 (function () {
   'use strict';
 
@@ -22,7 +22,7 @@
   };
 
   const newSession = () => ({ startedAt: Date.now(), entries: [], nextId: 1, items: [], left: [], parsed: false, readBy: 'rules', name: '', seed: 0, edited: null, nextItem: 1000 });
-  const defaultPrefs = () => ({ sBath: true, sHand: true, sToilet: false, sMeals: true, pronoun: 'they', length: 'standard', foods: [], acts: [] });
+  const defaultPrefs = () => ({ sBath: true, sHand: true, sToilet: true, sMeals: true, pronoun: 'they', length: 'standard', foods: [], acts: [] });
 
   // Sessions saved before the rebuild used other codes. They are read as they are, translated once.
   function migrate(e) {
@@ -46,6 +46,9 @@
   })();
   let prefs = Object.assign(defaultPrefs(), store.get(KP) || {});
   if (!Array.isArray(prefs.acts)) prefs.acts = [];
+  // Every client works on potty and hand washing: turn both on once, also on devices that saved them off before.
+  // (The version lives only in saved settings, so settings saved before this change are the ones that get updated.)
+  if ((prefs.v || 1) < 2) { prefs.sHand = true; prefs.sToilet = true; prefs.v = 2; }
 
   const ui = {
     tab: 'log', sheet: null, draft: null, enter: false, leaving: false, confirmDel: false,
@@ -151,10 +154,12 @@
 
   function topBar(L, tabs, tab) {
     const counts = { log: session.entries.length, programs: session.parsed ? session.items.length : 0 };
+    const empty = !session.entries.length && !session.parsed && !(session.name || '').trim();
     return `<header class="top">
-      <div class="brand"><h1>Wrap-Up</h1><p class="sub">Started ${fmt(minsOf(session.startedAt))}</p></div>
+      <div class="brand"><h1>Recap</h1><p class="sub">Started ${fmt(minsOf(session.startedAt))}</p></div>
       ${L === 'compact' ? '' : `<div class="seg tabs-top" role="tablist" aria-label="Sections">${tabs.map(t =>
         `<button type="button" role="tab" aria-selected="${tab === t[0]}" data-act="tab" data-arg="${t[0]}">${t[1]}${counts[t[0]] ? ` <span class="badge">${counts[t[0]]}</span>` : ''}</button>`).join('')}</div>`}
+      <button type="button" class="pill clear${ui.confirmDone ? ' armed' : ''}" data-act="done" ${empty && !ui.confirmDone ? 'disabled' : ''}><span>${ui.confirmDone ? 'Tap again to clear' : 'Clear<span class="long"> session</span>'}</span></button>
       <button type="button" class="icon-btn" data-act="open" data-arg="settings" aria-label="Settings">${I.gear(22)}</button>
     </header>`;
   }
@@ -276,7 +281,6 @@
       <button type="button" class="btn primary copy${ui.copied ? ' done' : ''}" id="copybtn" data-act="copy" ${note ? '' : 'disabled'}>${ui.copied ? I.check(20) + '<span>Copied</span>' : I.copy(20) + '<span>Copy note</span>'}</button>
       ${ui.copyFailed ? '<p class="err">Copy was blocked. Select the text and copy it yourself.</p>' : ''}
       ${tags ? `<div class="note-foot">${tags}</div>` : ''}
-      <button type="button" class="btn danger full${ui.confirmDone ? ' armed' : ''}" data-act="done">${ui.confirmDone ? 'Tap again to clear' : 'Clear session'}</button>
     </section>`;
   }
 
@@ -419,7 +423,10 @@
     const ta = document.getElementById('notebox');
     if (!ta) return;
     ta.style.height = 'auto';
-    ta.style.height = Math.max(220, ta.scrollHeight + 2) + 'px';
+    // on iPad the note box has a ceiling so Copy stays on screen; past it, the note scrolls inside its box
+    const max = parseFloat(getComputedStyle(ta).maxHeight);
+    const h = Math.max(220, ta.scrollHeight + 2);
+    ta.style.height = (isNaN(max) ? h : Math.min(h, max)) + 'px';
   }
 
   function render() {
@@ -645,7 +652,7 @@
     wipe() {
       if (!ui.confirmWipe) { ui.confirmWipe = true; render(); return; }
       store.del(KS); store.del(KS_OLD); store.del(KP);
-      session = newSession(); prefs = defaultPrefs();
+      session = newSession(); prefs = Object.assign(defaultPrefs(), { v: 2 });
       ui.tab = 'log'; ui.paste = ''; ui.showLeft = false; ui.copied = false; ui.copyFailed = false; ui.confirmWipe = false; ui.confirmDone = false;
       ui.sheet = null; ui.draft = null;
       toast('All data erased');

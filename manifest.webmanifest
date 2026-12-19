@@ -1,6 +1,6 @@
 {
-  "name": "Wrap-Up",
-  "short_name": "Wrap-Up",
+  "name": "Recap",
+  "short_name": "Recap",
   "description": "Log the session, paste the summary, copy a note for parents.",
   "start_url": "./",
   "scope": "./",

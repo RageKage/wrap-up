@@ -1,4 +1,4 @@
-# Wrap-Up
+# Recap
 
 Session notes helper. Log the day as it happens (bathroom, meals, quick notes), paste the ABA
 session summary at the end, and copy a short, warm note for parents.
@@ -26,6 +26,8 @@ npm run eval     # compare models and rules on the invented fixtures
 ```
 
 ## Live site
+
+The app was called Wrap-Up until 2026-12-19. The repository and address keep the old name so saved links and Home Screen icons keep working.
 
 **https://ragekage.github.io/wrap-up/** (GitHub Pages). On an iPad or iPhone, open it in Safari and use Share, then Add to Home Screen.
 

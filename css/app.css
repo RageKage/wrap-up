@@ -1,4 +1,4 @@
-/* Wrap-Up. Touch-first for iPad and iPhone Safari, from narrow Split View up to a 13-inch iPad.
+/* Recap. Touch-first for iPad and iPhone Safari, from narrow Split View up to a 13-inch iPad.
    Layout follows the space it gets, not the device:
      compact  (< 700px)  one column, tab bar at the bottom, sheets slide up
      regular  (700px+)   one column, tabs at the top, sheets float in the middle
@@ -118,7 +118,7 @@ svg { display: block; flex: none; }
   backdrop-filter: blur(18px) saturate(1.4);
 }
 .brand { flex: 1; min-width: 0; }
-.brand h1 { font: 700 28px/1.1 var(--round); letter-spacing: -0.01em; }
+.brand h1 { font: 700 28px/1.1 var(--round); letter-spacing: -0.01em; white-space: nowrap; }
 .brand .sub { font-size: 14px; color: var(--muted); margin-top: 3px; font-variant-numeric: tabular-nums; }
 .icon-btn {
   width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
@@ -140,7 +140,11 @@ svg { display: block; flex: none; }
 .seg > button[aria-checked="true"], .seg > button[aria-selected="true"] {
   background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(18, 24, 22, 0.14);
 }
-.tabs-top { width: min(360px, 46vw); }
+.tabs-top { flex: 0 1 360px; min-width: 0; }
+.pill.clear { min-height: 44px; color: var(--danger); flex: none; }
+.pill.clear.armed { background: var(--danger); border-color: var(--danger); color: #fff; }
+.pill.clear:disabled { opacity: 0.4; }
+@media (max-width: 359px), (min-width: 700px) and (max-width: 899px) { .pill.clear .long { display: none; } }
 .tabs-top > button { min-height: 38px; }
 .badge {
   min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--accent); color: var(--on-accent);
@@ -409,11 +413,9 @@ svg { display: block; flex: none; }
     max-width: 1320px; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(320px, 1fr); gap: 22px; align-items: start;
     padding-left: 22px; padding-right: 22px;
   }
-  .side {
-    position: sticky; top: calc(env(safe-area-inset-top) + 84px);
-    max-height: calc(100vh - env(safe-area-inset-top) - 100px); overflow-y: auto; overscroll-behavior: contain;
-    padding: 2px 2px 24px;
-  }
+  /* the note stays in view while the log scrolls; the side itself never scrolls, only a long note scrolls inside its box */
+  .side { position: sticky; top: calc(env(safe-area-inset-top) + 84px); padding: 2px 2px 24px; }
+  .side .paper textarea { max-height: max(180px, calc(100vh - env(safe-area-inset-top) - 420px)); overflow-y: auto; }
 }
 
 /* four status choices need about 400px in one row; narrower columns get a 2 x 2 grid */
